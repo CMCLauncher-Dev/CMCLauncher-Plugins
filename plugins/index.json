@@ -22,7 +22,7 @@
       "name": "Test Plugin",
       "category": "utilities",
       "description": "Avalonia smoke-test plugin for embedded pages, configuration and cancellation",
-      "version": "0.1.0-alpha.1",
+      "version": "0.1.0-alpha.2",
       "metadata": "TestPlugin/info.json"
     }
   ]

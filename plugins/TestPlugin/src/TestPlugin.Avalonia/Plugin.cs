@@ -80,7 +80,7 @@ public sealed class PluginPage : UserControl, IAsyncDisposable
             Children =
             {
                 new TextBlock { Text = $"Test Plugin {context.Version}" },
-                input, save, run, cancel, status
+                input, save, run, cancel, status, new TextBlock { Text = "Embedded test page loaded" }
             }
         };
     }

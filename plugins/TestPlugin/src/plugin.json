@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "test-plugin",
   "name": "Test Plugin",
-  "version": "0.1.0-alpha.1",
+  "version": "0.1.0-alpha.2",
   "author": "CMCLauncher Dev",
   "description": "Avalonia smoke-test plugin for embedded pages, configuration and cancellation",
   "category": "utilities",

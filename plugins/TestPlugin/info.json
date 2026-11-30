@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "test-plugin",
   "name": "Test Plugin",
-  "version": "0.1.0-alpha.1",
+  "version": "0.1.0-alpha.2",
   "author": "CMCLauncher Dev",
   "description": "Avalonia smoke-test plugin for embedded pages, configuration and cancellation",
   "category": "utilities",
@@ -34,7 +34,7 @@
   "download": {
     "kind": "dll",
     "path": "TestPlugin.Avalonia.dll",
-    "sha256": "22cbf661a30f1fd33897882fc0dadbb508f3560c719d3b713cbade73830f5004",
+    "sha256": "a6e9562a0bc91c29c89e1b700d6eebc528f9447cf0a135139d67f3e228673307",
     "size": 20992
   }
 }
