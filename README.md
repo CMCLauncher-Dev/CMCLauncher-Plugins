@@ -1,4 +1,4 @@
-# CMCLauncher Plugins
+# CMCLauncher Plugins Repo
 
 CMCLauncher 插件从本仓库直接分发。浏览 [插件目录](plugins/) 或读取 [GitHub Raw 直发索引](https://raw.githubusercontent.com/CMCLauncher-Dev/CMCLauncher-Plugins/main/plugins/index.json)。从索引找到插件的 `info.json`，再按其中的 `download.path` 下载同目录下的入口 DLL。
 
@@ -25,5 +25,13 @@ plugins/
 1. 更新对应插件的 `src/plugin.json` 版本和更新日志。
 2. 运行 `python scripts/publish_direct.py <插件ID> --api <宿主API程序集路径>`，生成 DLL，刷新 `info.json` 和索引。
 3. 运行 `python scripts/publish_direct.py --check`，将源码及生成文件一并提交并推送到 `main`。直发无需创建 Tag 或 Release。
+   
+## Release发行
 
-[中文开发指南](docs/guide.zh.md) · [English guide](docs/guide.en.md) · [宿主集成清单](docs/host-integration.md)
+- 本仓库的Release随着CMCLauncher的发版进行
+- 发版不会直接/间接影响插件的更新/发布/删除
+- 发版仅为了统计新增/更新/移除的插件数量/情况
+- 发版中**不会**包含插件的dll文件
+[中文开发指南](docs/guide.zh.md) · [English guide](docs/guide.en.md) · [宿主集成清单](docs/host-integration.md)   
+
+         
