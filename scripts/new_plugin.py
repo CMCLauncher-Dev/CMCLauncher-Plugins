@@ -1,0 +1,76 @@
+"""Scaffold a standalone plugin project from a selected native UI template."""
+import argparse
+import re
+import shutil
+import tempfile
+from pathlib import Path
+
+from validate import ROOT, manifest, manifests, read, require, write
+
+
+def scaffold(template, pid, namespace, name, author, output):
+    require(re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", pid), "Invalid plugin ID")
+    require(re.fullmatch(r"[A-Z][A-Za-z0-9]*", namespace), "Use a PascalCase C# project name")
+    known = manifests()
+    require(pid not in known, f"Plugin already exists: {pid}")
+    destination = output / namespace
+    require(not destination.exists(), f"Destination exists: {destination}")
+    source, example = known["example-plugin"]
+    config = read(ROOT / "templates" / template / "template.json")
+    ui = config["uiFramework"]
+    suffix = config["projectSuffix"]
+    release_version = "0.1.0-alpha.1"
+    data = {
+        **example, "id": pid, "name": name, "version": release_version, "author": author,
+        "description": f"{name} embedded plugin preview",
+        "entryPoints": [{
+            "uiFramework": ui, "platforms": config["platforms"],
+            "architectures": config["architectures"], "assembly": f"{namespace}.{suffix}.dll",
+            "type": f"{namespace}.{suffix}.Plugin",
+        }],
+    }
+    manifest(data)
+    output.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=output) as temporary:
+        staged = Path(temporary) / namespace
+        staged.mkdir()
+        for project in ("Core", suffix):
+            template_project = source / f"ExamplePlugin.{project}"
+            target = staged / f"{namespace}.{project}"
+            target.mkdir()
+            for file in (*template_project.glob("*.cs"), *template_project.glob("*.csproj")):
+                code = file.read_text(encoding="utf-8").replace("ExamplePlugin", namespace)
+                if file.suffix == ".csproj" and project == suffix:
+                    require(f'<TargetFramework>{config["targetFramework"]}</TargetFramework>' in code,
+                            f"{template} template target framework does not match the seed project")
+                # C# string literals use the restricted namespace as a seed display name.
+                code = code.replace("Example Plugin", namespace)
+                (target / file.name.replace("ExamplePlugin", namespace)).write_text(code, encoding="utf-8")
+        shutil.copytree(source / "assets", staged / "assets")
+        for file in ("LICENSE", "THIRD-PARTY-NOTICES.md"):
+            shutil.copyfile(source / file, staged / file)
+        (staged / "CHANGELOG.md").write_text(
+            f"# Changelog\n\n## {release_version}\n\nInitial embedded-page preview.\n", encoding="utf-8")
+        build = read(source / "build.json")[ui]
+        build["project"] = build["project"].replace("ExamplePlugin", namespace)
+        build["files"] = [name.replace("ExamplePlugin", namespace) for name in build["files"]]
+        write(staged / "build.json", {ui: build})
+        write(staged / "plugin.json", data)
+        staged.rename(destination)
+    return destination
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("template", choices=("Avalonia", "WinUI"))
+    parser.add_argument("id")
+    parser.add_argument("namespace")
+    parser.add_argument("--name", required=True)
+    parser.add_argument("--author", required=True)
+    parser.add_argument("--output", type=Path, default=ROOT / "src")
+    args = parser.parse_args()
+    print(scaffold(args.template, args.id, args.namespace, args.name, args.author, args.output))
+
+
+if __name__ == "__main__":
+    main()

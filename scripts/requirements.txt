@@ -1,0 +1,3 @@
+jsonschema[format-nongpl]==4.25.1
+semver==3.0.4
+dnfile==0.17.0

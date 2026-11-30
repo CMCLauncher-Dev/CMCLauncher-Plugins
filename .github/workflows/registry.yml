@@ -1,0 +1,65 @@
+name: Reconcile published plugin
+on:
+  workflow_call:
+    inputs:
+      tag:
+        type: string
+        required: true
+    secrets:
+      registry_token:
+        required: false
+  pull_request_target:
+    types: [closed]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Published tag such as plugin/example-plugin/v1.0.0
+        type: string
+        required: true
+      repair:
+        description: Replace inconsistent Registry version metadata from verified Release assets
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  reconcile:
+    if: github.event_name != 'pull_request_target'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          token: ${{ secrets.registry_token || secrets.REGISTRY_TOKEN || github.token }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r scripts/requirements.txt
+      - name: Update default branch or open Registry PR
+        run: bash scripts/reconcile.sh
+        env:
+          TAG: ${{ inputs.tag }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          REGISTRY_MODE: ${{ vars.REGISTRY_MODE || 'auto' }}
+          REPAIR: ${{ inputs.repair }}
+          GH_TOKEN: ${{ secrets.registry_token || secrets.REGISTRY_TOKEN || github.token }}
+  audit-merged-registry:
+    if: >-
+      github.event_name == 'pull_request_target' &&
+      github.event.pull_request.merged &&
+      github.event.pull_request.head.ref == 'registry/pending' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r scripts/requirements.txt
+      - run: python scripts/release.py audit

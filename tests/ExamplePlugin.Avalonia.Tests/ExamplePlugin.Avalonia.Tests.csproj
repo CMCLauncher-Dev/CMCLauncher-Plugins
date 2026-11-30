@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework></PropertyGroup>
+  <PropertyGroup Condition="'$(PluginApiAssembly)' != ''">
+    <DefineConstants>$(DefineConstants);CMC_PLUGIN_HOST</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(PluginApiAssembly)' != ''">
+    <Reference Include="CMCLauncher.Plugin.Abstractions" HintPath="$(PluginApiAssembly)" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/ExamplePlugin/ExamplePlugin.Avalonia/ExamplePlugin.Avalonia.csproj" />
+    <PackageReference Include="Avalonia.Headless" Version="11.3.23" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "id": "example-plugin",
+  "name": "Example Plugin",
+  "version": "0.1.0-alpha.1",
+  "author": "CMCLauncher Dev",
+  "description": "Embedded plugin development preview",
+  "category": "utilities",
+  "apiVersion": "0.1",
+  "minLauncherVersion": "1.0.5",
+  "preview": true,
+  "icon": "assets/icon.svg",
+  "license": "Apache-2.0",
+  "entryPoints": [
+    {
+      "uiFramework": "avalonia",
+      "platforms": [
+        "windows",
+        "linux",
+        "macos"
+      ],
+      "architectures": [
+        "x64",
+        "arm64"
+      ],
+      "assembly": "ExamplePlugin.Avalonia.dll",
+      "type": "ExamplePlugin.Avalonia.Plugin"
+    },
+    {
+      "uiFramework": "winui",
+      "platforms": [
+        "windows"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "assembly": "ExamplePlugin.WinUI.dll",
+      "type": "ExamplePlugin.WinUI.Plugin"
+    }
+  ],
+  "dependencies": []
+}

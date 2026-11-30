@@ -1,0 +1,14 @@
+{
+  "uiFramework": "avalonia",
+  "projectSuffix": "Avalonia",
+  "targetFramework": "net8.0",
+  "platforms": [
+    "windows",
+    "linux",
+    "macos"
+  ],
+  "architectures": [
+    "x64",
+    "arm64"
+  ]
+}

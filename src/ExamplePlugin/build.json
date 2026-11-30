@@ -1,0 +1,18 @@
+{
+  "avalonia": {
+    "project": "ExamplePlugin.Avalonia/ExamplePlugin.Avalonia.csproj",
+    "files": [
+      "ExamplePlugin.Core.dll",
+      "ExamplePlugin.Avalonia.dll",
+      "ExamplePlugin.Avalonia.deps.json"
+    ]
+  },
+  "winui": {
+    "project": "ExamplePlugin.WinUI/ExamplePlugin.WinUI.csproj",
+    "files": [
+      "ExamplePlugin.Core.dll",
+      "ExamplePlugin.WinUI.dll",
+      "ExamplePlugin.WinUI.deps.json"
+    ]
+  }
+}

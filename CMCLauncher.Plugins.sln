@@ -1,0 +1,60 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{5837B8FF-A8EB-4CF5-9455-C58AC0957B07}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "ExamplePlugin", "ExamplePlugin", "{1AE79BBE-F531-4F20-AE76-FB8CF9735270}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ExamplePlugin.Core", "src\ExamplePlugin\ExamplePlugin.Core\ExamplePlugin.Core.csproj", "{7FABD308-B3D5-4BB8-BB71-3555BA4AC3BE}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ExamplePlugin.Avalonia", "src\ExamplePlugin\ExamplePlugin.Avalonia\ExamplePlugin.Avalonia.csproj", "{F4036B93-7763-4AD4-BD0B-35338CC1B09C}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ExamplePlugin.WinUI", "src\ExamplePlugin\ExamplePlugin.WinUI\ExamplePlugin.WinUI.csproj", "{6B4ED79E-01E9-4C4A-B8AC-0E8BAC2B5503}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{3C1200C4-7EE8-49B4-A029-969BA8AC332E}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ExamplePlugin.Tests", "tests\ExamplePlugin.Tests\ExamplePlugin.Tests.csproj", "{48F2C666-82B1-4C24-BE59-2C781A4920C7}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ExamplePlugin.Avalonia.Tests", "tests\ExamplePlugin.Avalonia.Tests\ExamplePlugin.Avalonia.Tests.csproj", "{08C4A80F-DAAD-47BB-B13F-E438CA223CEF}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{7FABD308-B3D5-4BB8-BB71-3555BA4AC3BE}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7FABD308-B3D5-4BB8-BB71-3555BA4AC3BE}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7FABD308-B3D5-4BB8-BB71-3555BA4AC3BE}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7FABD308-B3D5-4BB8-BB71-3555BA4AC3BE}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F4036B93-7763-4AD4-BD0B-35338CC1B09C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F4036B93-7763-4AD4-BD0B-35338CC1B09C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F4036B93-7763-4AD4-BD0B-35338CC1B09C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F4036B93-7763-4AD4-BD0B-35338CC1B09C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6B4ED79E-01E9-4C4A-B8AC-0E8BAC2B5503}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6B4ED79E-01E9-4C4A-B8AC-0E8BAC2B5503}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6B4ED79E-01E9-4C4A-B8AC-0E8BAC2B5503}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6B4ED79E-01E9-4C4A-B8AC-0E8BAC2B5503}.Release|Any CPU.Build.0 = Release|Any CPU
+		{48F2C666-82B1-4C24-BE59-2C781A4920C7}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{48F2C666-82B1-4C24-BE59-2C781A4920C7}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{48F2C666-82B1-4C24-BE59-2C781A4920C7}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{48F2C666-82B1-4C24-BE59-2C781A4920C7}.Release|Any CPU.Build.0 = Release|Any CPU
+		{08C4A80F-DAAD-47BB-B13F-E438CA223CEF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{08C4A80F-DAAD-47BB-B13F-E438CA223CEF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{08C4A80F-DAAD-47BB-B13F-E438CA223CEF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{08C4A80F-DAAD-47BB-B13F-E438CA223CEF}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{1AE79BBE-F531-4F20-AE76-FB8CF9735270} = {5837B8FF-A8EB-4CF5-9455-C58AC0957B07}
+		{7FABD308-B3D5-4BB8-BB71-3555BA4AC3BE} = {1AE79BBE-F531-4F20-AE76-FB8CF9735270}
+		{F4036B93-7763-4AD4-BD0B-35338CC1B09C} = {1AE79BBE-F531-4F20-AE76-FB8CF9735270}
+		{6B4ED79E-01E9-4C4A-B8AC-0E8BAC2B5503} = {1AE79BBE-F531-4F20-AE76-FB8CF9735270}
+		{48F2C666-82B1-4C24-BE59-2C781A4920C7} = {3C1200C4-7EE8-49B4-A029-969BA8AC332E}
+		{08C4A80F-DAAD-47BB-B13F-E438CA223CEF} = {3C1200C4-7EE8-49B4-A029-969BA8AC332E}
+	EndGlobalSection
+EndGlobal

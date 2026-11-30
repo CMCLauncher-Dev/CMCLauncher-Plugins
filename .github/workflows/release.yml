@@ -1,0 +1,81 @@
+name: Publish one plugin
+on:
+  push:
+    tags: ['plugin/**']
+permissions:
+  contents: read
+concurrency:
+  group: plugin-release-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r scripts/requirements.txt
+      - run: python scripts/validate.py
+      - id: plan
+        run: python scripts/release.py plan --tag "$GITHUB_REF_NAME"
+  package:
+    needs: plan
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r scripts/requirements.txt
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - run: python scripts/package.py "$PLUGIN" "$UI"
+        shell: bash
+        env:
+          PLUGIN: ${{ matrix.plugin }}
+          UI: ${{ matrix.ui }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ format('{0}-{1}', matrix.plugin, matrix.ui) }}
+          path: artifacts/
+          if-no-files-found: error
+  publish:
+    needs: package
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r scripts/requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - run: python scripts/release.py publish --tag "$GITHUB_REF_NAME"
+        env:
+          GH_TOKEN: ${{ github.token }}
+  registry:
+    needs: publish
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: ./.github/workflows/registry.yml
+    with:
+      tag: ${{ github.ref_name }}
+    secrets:
+      registry_token: ${{ secrets.REGISTRY_TOKEN }}

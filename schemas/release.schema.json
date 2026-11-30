@@ -1,0 +1,170 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cmclauncher.invalid/schemas/release.schema.json",
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "string",
+      "format": "semver"
+    },
+    "apiVersion": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+    },
+    "minLauncherVersion": {
+      "type": "string",
+      "format": "semver"
+    },
+    "maxLauncherVersion": {
+      "type": "string",
+      "format": "semver"
+    },
+    "preview": {
+      "type": "boolean"
+    },
+    "channel": {
+      "enum": [
+        "stable",
+        "beta",
+        "alpha"
+      ]
+    },
+    "publishedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "deprecated": {
+      "type": "boolean"
+    },
+    "blocked": {
+      "type": "boolean"
+    },
+    "blockReason": {
+      "type": "string",
+      "minLength": 1
+    },
+    "changelog": {
+      "type": "string",
+      "minLength": 1
+    },
+    "packages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "uiFramework": {
+            "enum": [
+              "avalonia",
+              "winui"
+            ]
+          },
+          "platforms": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "windows",
+                "linux",
+                "macos"
+              ]
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "architectures": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "x64",
+                "arm64"
+              ]
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "url": {
+            "type": "string",
+            "format": "https"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "signature": {
+            "type": "object",
+            "properties": {
+              "url": {
+                "type": "string",
+                "format": "https"
+              },
+              "keyId": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "url",
+              "keyId"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "uiFramework",
+          "platforms",
+          "architectures",
+          "url",
+          "sha256",
+          "size"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "dependencies": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "minVersion": {
+            "type": "string",
+            "format": "semver"
+          },
+          "maxVersion": {
+            "type": "string",
+            "format": "semver"
+          }
+        },
+        "required": [
+          "id",
+          "minVersion"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "version",
+    "apiVersion",
+    "minLauncherVersion",
+    "preview",
+    "channel",
+    "publishedAt",
+    "deprecated",
+    "blocked",
+    "changelog",
+    "packages",
+    "dependencies"
+  ],
+  "additionalProperties": false
+}
