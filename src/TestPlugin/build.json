@@ -1,0 +1,10 @@
+{
+  "avalonia": {
+    "project": "TestPlugin.Avalonia/TestPlugin.Avalonia.csproj",
+    "files": [
+      "TestPlugin.Core.dll",
+      "TestPlugin.Avalonia.dll",
+      "TestPlugin.Avalonia.deps.json"
+    ]
+  }
+}
