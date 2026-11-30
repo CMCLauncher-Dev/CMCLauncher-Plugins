@@ -145,7 +145,9 @@ def source_file(root, name):
 
 def manifests(root=ROOT):
     found = {}
-    for path in sorted((root / "src").glob("*/plugin.json")):
+    standard = (root / "src").glob("*/plugin.json")
+    direct = (root / "plugins").glob("*/src/plugin.json")
+    for path in sorted((*standard, *direct)):
         data = read(path)
         manifest(data)
         pid = data["id"]

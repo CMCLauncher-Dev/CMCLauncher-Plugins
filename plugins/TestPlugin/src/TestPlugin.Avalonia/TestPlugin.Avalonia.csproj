@@ -9,7 +9,8 @@
     <Reference Include="CMCLauncher.Plugin.Abstractions" HintPath="$(PluginApiAssembly)" Private="false" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="../ExamplePlugin.Core/ExamplePlugin.Core.csproj" />
+    <ProjectReference Condition="'$(DirectPlugin)' != 'true'" Include="../TestPlugin.Core/TestPlugin.Core.csproj" />
+    <Compile Condition="'$(DirectPlugin)' == 'true'" Include="../TestPlugin.Core/**/*.cs" Exclude="../TestPlugin.Core/obj/**;../TestPlugin.Core/bin/**" />
     <PackageReference Include="Avalonia" Version="11.3.23" ExcludeAssets="runtime" />
   </ItemGroup>
 </Project>

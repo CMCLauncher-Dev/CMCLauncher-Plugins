@@ -25,17 +25,6 @@
       ],
       "assembly": "ExamplePlugin.Avalonia.dll",
       "type": "ExamplePlugin.Avalonia.Plugin"
-    },
-    {
-      "uiFramework": "winui",
-      "platforms": [
-        "windows"
-      ],
-      "architectures": [
-        "x64"
-      ],
-      "assembly": "ExamplePlugin.WinUI.dll",
-      "type": "ExamplePlugin.WinUI.Plugin"
     }
   ],
   "dependencies": []

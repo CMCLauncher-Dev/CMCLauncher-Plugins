@@ -15,7 +15,8 @@ def scaffold(template, pid, namespace, name, author, output):
     require(pid not in known, f"Plugin already exists: {pid}")
     destination = output / namespace
     require(not destination.exists(), f"Destination exists: {destination}")
-    source, example = known["example-plugin"]
+    source, example = known["example-plugin" if template == "Avalonia" else "example-plugin-winui"]
+    seed = source.parent.name
     config = read(ROOT / "templates" / template / "template.json")
     ui = config["uiFramework"]
     suffix = config["projectSuffix"]
@@ -33,29 +34,30 @@ def scaffold(template, pid, namespace, name, author, output):
     output.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=output) as temporary:
         staged = Path(temporary) / namespace
-        staged.mkdir()
+        source_target = staged / "src"
+        source_target.mkdir(parents=True)
         for project in ("Core", suffix):
-            template_project = source / f"ExamplePlugin.{project}"
-            target = staged / f"{namespace}.{project}"
+            template_project = source / f"{seed}.{project}"
+            target = source_target / f"{namespace}.{project}"
             target.mkdir()
             for file in (*template_project.glob("*.cs"), *template_project.glob("*.csproj")):
-                code = file.read_text(encoding="utf-8").replace("ExamplePlugin", namespace)
+                code = file.read_text(encoding="utf-8").replace(seed, namespace)
                 if file.suffix == ".csproj" and project == suffix:
                     require(f'<TargetFramework>{config["targetFramework"]}</TargetFramework>' in code,
                             f"{template} template target framework does not match the seed project")
                 # C# string literals use the restricted namespace as a seed display name.
                 code = code.replace("Example Plugin", namespace)
-                (target / file.name.replace("ExamplePlugin", namespace)).write_text(code, encoding="utf-8")
-        shutil.copytree(source / "assets", staged / "assets")
+                (target / file.name.replace(seed, namespace)).write_text(code, encoding="utf-8")
+        shutil.copytree(source / "assets", source_target / "assets")
         for file in ("LICENSE", "THIRD-PARTY-NOTICES.md"):
-            shutil.copyfile(source / file, staged / file)
-        (staged / "CHANGELOG.md").write_text(
+            shutil.copyfile(source / file, source_target / file)
+        (source_target / "CHANGELOG.md").write_text(
             f"# Changelog\n\n## {release_version}\n\nInitial embedded-page preview.\n", encoding="utf-8")
         build = read(source / "build.json")[ui]
-        build["project"] = build["project"].replace("ExamplePlugin", namespace)
-        build["files"] = [name.replace("ExamplePlugin", namespace) for name in build["files"]]
-        write(staged / "build.json", {ui: build})
-        write(staged / "plugin.json", data)
+        build["project"] = build["project"].replace(seed, namespace)
+        build["files"] = [name.replace(seed, namespace) for name in build["files"]]
+        write(source_target / "build.json", {ui: build})
+        write(source_target / "plugin.json", data)
         staged.rename(destination)
     return destination
 
@@ -67,7 +69,7 @@ def main():
     parser.add_argument("namespace")
     parser.add_argument("--name", required=True)
     parser.add_argument("--author", required=True)
-    parser.add_argument("--output", type=Path, default=ROOT / "src")
+    parser.add_argument("--output", type=Path, default=ROOT / "plugins")
     args = parser.parse_args()
     print(scaffold(args.template, args.id, args.namespace, args.name, args.author, args.output))
 

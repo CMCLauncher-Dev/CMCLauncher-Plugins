@@ -7,7 +7,7 @@
     <Reference Include="CMCLauncher.Plugin.Abstractions" HintPath="$(PluginApiAssembly)" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="../../src/ExamplePlugin/ExamplePlugin.Avalonia/ExamplePlugin.Avalonia.csproj" />
+    <ProjectReference Include="../../plugins/ExamplePlugin/src/ExamplePlugin.Avalonia/ExamplePlugin.Avalonia.csproj" />
     <PackageReference Include="Avalonia.Headless" Version="11.3.23" />
   </ItemGroup>
 </Project>

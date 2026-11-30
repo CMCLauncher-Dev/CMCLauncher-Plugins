@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "example-plugin-winui",
+  "name": "Example Plugin (WinUI)",
+  "version": "0.1.0-alpha.1",
+  "author": "CMCLauncher Dev",
+  "description": "Example Plugin (WinUI) embedded plugin preview",
+  "category": "utilities",
+  "apiVersion": "0.1",
+  "minLauncherVersion": "1.0.5",
+  "preview": true,
+  "icon": "src/assets/icon.svg",
+  "license": "Apache-2.0",
+  "entryPoints": [
+    {
+      "uiFramework": "winui",
+      "platforms": [
+        "windows"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "assembly": "ExamplePluginWinUI.WinUI.dll",
+      "type": "ExamplePluginWinUI.WinUI.Plugin"
+    }
+  ],
+  "dependencies": [],
+  "channel": "alpha",
+  "changelog": "src/CHANGELOG.md",
+  "licenseFile": "src/LICENSE",
+  "download": {
+    "kind": "dll",
+    "path": "ExamplePluginWinUI.WinUI.dll",
+    "sha256": "f9642c4dc869111ef1691b06f041512cb5ab9e211e46c572516643603f1f466a",
+    "size": 20480
+  }
+}

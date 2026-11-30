@@ -1,10 +1,10 @@
 using Microsoft.UI.Xaml.Controls;
-using ExamplePlugin.Core;
+using ExamplePluginWinUI.Core;
 #if CMC_PLUGIN_HOST
 using CMCLauncher.Plugin;
 #endif
 
-namespace ExamplePlugin.WinUI;
+namespace ExamplePluginWinUI.WinUI;
 
 #if CMC_PLUGIN_HOST
 public sealed class Plugin : IPluginPageFactory<Control>
@@ -79,7 +79,7 @@ public sealed class PluginPage : UserControl, IAsyncDisposable
             Spacing = 10,
             Children =
             {
-                new TextBlock { Text = $"Example Plugin {context.Version}" },
+                new TextBlock { Text = $"ExamplePluginWinUI {context.Version}" },
                 input, save, run, cancel, status
             }
         };

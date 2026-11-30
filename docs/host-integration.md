@@ -21,7 +21,7 @@ The preview marker and adapter identify test-only compatibility. Before regular 
 
 具备本地草稿合同 DLL 时，可指定 `-p:PluginApiAssembly=<绝对路径>` 编译这两套页面。该模式实现草稿中的 `IPluginPageFactory<Control>`、`IPluginPage` 和生命周期入口，Avalonia 测试可在同一模式运行。合同由宿主共享，示例打包固定使用预览适配器。
 
-For compatibility testing, pass `-p:PluginApiAssembly=<absolute path>` to the UI builds or Avalonia headless test using a built copy of the local draft contract. The optional mode implements the draft page factory, page and lifecycle interfaces. The package workflow builds the repository-local preview adapter.
+For compatibility testing, pass `-p:PluginApiAssembly=<absolute path>` to the UI builds or Avalonia headless test using a built copy of the local draft contract. The optional mode implements the draft page factory, page and lifecycle interfaces. The legacy ZIP workflow builds the repository-local preview adapter. Direct DLLs are built against the host contract. The ZIP-based marketplace installer requires a direct-index reader and single-DLL installation path to consume the new catalog.
 
 本地安装器草稿逐字比较包清单与 Registry 中的描述及分类。Registry 脚本支持独立维护这些展示字段。集成时宜以插件 ID、版本、许可证、兼容性及依赖校验安装身份，将描述和分类作为可独立更新的展示数据。
 

@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "test-plugin",
+  "name": "Test Plugin",
+  "version": "0.1.0-alpha.1",
+  "author": "CMCLauncher Dev",
+  "description": "Avalonia smoke-test plugin for embedded pages, configuration and cancellation",
+  "category": "utilities",
+  "apiVersion": "0.1",
+  "minLauncherVersion": "1.0.5",
+  "preview": true,
+  "icon": "src/assets/icon.svg",
+  "license": "Apache-2.0",
+  "entryPoints": [
+    {
+      "uiFramework": "avalonia",
+      "platforms": [
+        "windows",
+        "linux",
+        "macos"
+      ],
+      "architectures": [
+        "x64",
+        "arm64"
+      ],
+      "assembly": "TestPlugin.Avalonia.dll",
+      "type": "TestPlugin.Avalonia.Plugin"
+    }
+  ],
+  "dependencies": [],
+  "channel": "alpha",
+  "changelog": "src/CHANGELOG.md",
+  "licenseFile": "src/LICENSE",
+  "download": {
+    "kind": "dll",
+    "path": "TestPlugin.Avalonia.dll",
+    "sha256": "22cbf661a30f1fd33897882fc0dadbb508f3560c719d3b713cbade73830f5004",
+    "size": 20992
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "winui": {
+    "project": "ExamplePluginWinUI.WinUI/ExamplePluginWinUI.WinUI.csproj",
+    "files": [
+      "ExamplePluginWinUI.Core.dll",
+      "ExamplePluginWinUI.WinUI.dll",
+      "ExamplePluginWinUI.WinUI.deps.json"
+    ]
+  }
+}

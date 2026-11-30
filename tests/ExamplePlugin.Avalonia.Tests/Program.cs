@@ -7,13 +7,16 @@ using CMCLauncher.Plugin;
 #endif
 
 AppBuilder.Configure<Application>().UseHeadless(new AvaloniaHeadlessPlatformOptions()).SetupWithoutStarting();
-var path = Path.Combine(AppContext.BaseDirectory, "ExamplePlugin.Avalonia.dll");
+var path = Environment.GetEnvironmentVariable("CMC_DIRECT_DLL") is { } directDll
+    ? Path.GetFullPath(directDll)
+    : Path.Combine(AppContext.BaseDirectory, "ExamplePlugin.Avalonia.dll");
+var assemblyName = Path.GetFileNameWithoutExtension(path);
 var loadContext = new PreviewLoadContext(path);
 var directory = Directory.CreateTempSubdirectory();
 try
 {
     var assembly = loadContext.LoadFromAssemblyPath(path);
-    var entry = assembly.GetType("ExamplePlugin.Avalonia.Plugin", throwOnError: true)!;
+    var entry = assembly.GetType($"{assemblyName}.Plugin", throwOnError: true)!;
     var host = new ContentControl();
 #if CMC_PLUGIN_HOST
     var plugin = (IPluginPageFactory<Control>)Activator.CreateInstance(entry)!;
@@ -35,7 +38,7 @@ try
     enter.GetAwaiter().GetResult(); // No config exists, so this completes synchronously.
 #endif
     var panel = (StackPanel)page.Content!;
-    if (host.Content != page || panel.Children[0] is not TextBlock { Text: "Example Plugin 0.1.0-alpha.1" }
+    if (host.Content != page || (panel.Children[0] is not TextBlock heading || heading.Text?.EndsWith(" 0.1.0-alpha.1") != true)
         || panel.Children[1] is not TextBox)
         throw new InvalidOperationException("The preview page could not be embedded.");
     host.Content = null;

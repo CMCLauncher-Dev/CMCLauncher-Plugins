@@ -22,9 +22,9 @@ class ValidationTests(unittest.TestCase):
         self.assertTrue(safe_path("assets/icon.svg"))
 
     def test_platform_and_channels(self):
-        _, example = manifests()["example-plugin"]
+        _, example = manifests()["example-plugin-winui"]
         broken = copy.deepcopy(example)
-        broken["entryPoints"][1]["platforms"] = ["linux"]
+        broken["entryPoints"][0]["platforms"] = ["linux"]
         with self.assertRaises(ValueError):
             manifest(broken)
         self.assertEqual(channel("1.2.0-beta.10"), "beta")

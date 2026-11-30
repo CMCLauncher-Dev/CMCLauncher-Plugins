@@ -1,11 +1,11 @@
 # CMCLauncher Plugins
 
-Official repository for separately built and distributed CMCLauncher DLL plugins. This repository holds plugin sources, build and release workflows, and the static Registry.
+插件直接从 GitHub 仓库分发。每个 `plugins/<插件名>/` 包含 `src/`、入口 DLL 和 `info.json`。更新插件时一起提交源码、DLL、配置和索引，推送到 `main` 即可。
 
-- [开发、发布与维护指南（中文）](docs/guide.zh.md)
-- [Development, release and maintenance guide (English)](docs/guide.en.md)
-- [宿主集成清单 / Host integration checklist](docs/host-integration.md)
+- [插件目录](plugins/)
+- [直发索引](https://raw.githubusercontent.com/CMCLauncher-Dev/CMCLauncher-Plugins/main/plugins/index.json)
+- [中文开发与维护指南](docs/guide.zh.md)
+- [English guide](docs/guide.en.md)
+- [宿主集成清单](docs/host-integration.md)
 
-The example is an alpha development preview. Its Avalonia and WinUI pages are class libraries, and its repository-local adapter is intended for testing. Launcher installation and runtime integration require a public host Plugin API.
-
-The default Registry endpoint will become available when the implementation reaches the repository's `main` branch. The checked-in initial index has no published versions. [GitHub Raw Registry](https://raw.githubusercontent.com/CMCLauncher-Dev/CMCLauncher-Plugins/main/registry/index.json)
+仓库包含 Avalonia 示例、WinUI 示例和独立 Avalonia 测试插件。直接加载 DLL 需要实现对应 Plugin API 的宿主。

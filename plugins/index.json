@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "plugins": [
+    {
+      "id": "example-plugin",
+      "name": "Example Plugin",
+      "category": "utilities",
+      "description": "Embedded plugin development preview",
+      "version": "0.1.0-alpha.1",
+      "metadata": "ExamplePlugin/info.json"
+    },
+    {
+      "id": "example-plugin-winui",
+      "name": "Example Plugin (WinUI)",
+      "category": "utilities",
+      "description": "Example Plugin (WinUI) embedded plugin preview",
+      "version": "0.1.0-alpha.1",
+      "metadata": "ExamplePluginWinUI/info.json"
+    },
+    {
+      "id": "test-plugin",
+      "name": "Test Plugin",
+      "category": "utilities",
+      "description": "Avalonia smoke-test plugin for embedded pages, configuration and cancellation",
+      "version": "0.1.0-alpha.1",
+      "metadata": "TestPlugin/info.json"
+    }
+  ]
+}
