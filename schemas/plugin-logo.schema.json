@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cmclauncher.invalid/schemas/plugin-logo.schema.json",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "font"
+        },
+        "glyph": {
+          "type": "string",
+          "pattern": "\\S",
+          "maxLength": 16
+        },
+        "fontFamily": {
+          "type": "string",
+          "pattern": "\\S",
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "kind",
+        "glyph"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "png"
+        },
+        "path": {
+          "type": "string",
+          "format": "local-path",
+          "pattern": "^(?:src/)?assets/.+\\.png$"
+        }
+      },
+      "required": [
+        "kind",
+        "path"
+      ],
+      "additionalProperties": false
+    }
+  ]
+}

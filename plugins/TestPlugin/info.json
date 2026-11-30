@@ -28,6 +28,10 @@
     }
   ],
   "dependencies": [],
+  "logo": {
+    "kind": "font",
+    "glyph": "★"
+  },
   "channel": "alpha",
   "changelog": "src/CHANGELOG.md",
   "licenseFile": "src/LICENSE",
@@ -36,5 +40,15 @@
     "path": "TestPlugin.Avalonia.dll",
     "sha256": "a6e9562a0bc91c29c89e1b700d6eebc528f9447cf0a135139d67f3e228673307",
     "size": 20992
+  },
+  "localizations": {
+    "ja-JP": {
+      "name": "テストプラグイン",
+      "description": "Avalonia ページの埋め込み、設定の読み書き、タスクのキャンセルを確認します。"
+    },
+    "zh-CN": {
+      "name": "测试插件",
+      "description": "用于验证 Avalonia 页面嵌入、配置读写和任务取消。"
+    }
   }
 }

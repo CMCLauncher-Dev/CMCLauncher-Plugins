@@ -1,6 +1,7 @@
 """Build and verify plugins distributed as single DLLs from Git."""
 import argparse
 import os
+import re
 import subprocess
 import tempfile
 from pathlib import Path
@@ -20,6 +21,23 @@ def layout(root, manifest):
     return root.parent, manifest["entryPoints"][0]
 
 
+LOCALE_TAG = r"[A-Za-z]{2,3}(?:-[A-Za-z]{4})?(?:-(?:[A-Za-z]{2}|[0-9]{3}))?"
+
+
+def localized_metadata(root):
+    result = {}
+    seen = set()
+    for path in sorted((root / "locales").glob("*.json")):
+        tag = path.stem
+        require(re.fullmatch(LOCALE_TAG, tag), f"Invalid locale tag: {path}")
+        require(tag.lower() not in seen, f"Duplicate locale tag: {path}")
+        seen.add(tag.lower())
+        translation = read(source_file(root, f"locales/{path.name}"))
+        check("plugin-locale", translation)
+        result[tag] = translation
+    return result
+
+
 def info(root, manifest, payload):
     _, entry = layout(root, manifest)
     data = payload.read_bytes()
@@ -37,22 +55,41 @@ def info(root, manifest, payload):
         "changelog": "src/CHANGELOG.md", "licenseFile": "src/LICENSE",
         "download": {"kind": "dll", "path": entry["assembly"], **integrity(payload)},
     }
+    if result.get("logo", {}).get("kind") == "png":
+        result["logo"] = {**result["logo"], "path": f'src/{result["logo"]["path"]}'}
+    translations = localized_metadata(root)
+    if translations:
+        result["localizations"] = translations
     check("direct-info", result)
     return result
 
 
-def index(all_plugins, verify):
+def index(all_plugins, verify, refresh_metadata=False):
     rows = []
+    refreshed = {}
     dependencies = {}
     for pid, (root, manifest) in sorted(all_plugins.items()):
         folder, entry = layout(root, manifest)
         package = source_file(folder, entry["assembly"])
         require(sorted(folder.glob("*.dll")) == [package], f"{folder} must contain exactly one DLL")
         expected = info(root, manifest, package)
-        require(read(folder / "info.json") == expected, f"Stale info.json for {pid}")
+        metadata_path = folder / "info.json"
+        actual = read(metadata_path)
+        if refresh_metadata:
+            unchanged = set(expected) | set(actual)
+            unchanged.difference_update(("name", "description", "localizations", "logo"))
+            require(all(actual.get(key) == expected.get(key) for key in unchanged),
+                    f"Only display metadata can be refreshed without building: {pid}")
+            if actual != expected:
+                refreshed[metadata_path] = expected
+        else:
+            require(actual == expected, f"Stale info.json for {pid}")
         rows.append({"id": pid, "name": manifest["name"], "category": manifest["category"],
                      "description": manifest["description"], "version": manifest["version"],
                      "metadata": f"{folder.name}/info.json"})
+        for field in ("localizations", "logo"):
+            if field in expected:
+                rows[-1][field] = expected[field]
         dependencies[pid] = {dep["id"] for dep in manifest["dependencies"]}
     graph(dependencies)
     expected = {"schemaVersion": 1, "plugins": rows}
@@ -60,6 +97,8 @@ def index(all_plugins, verify):
     if verify:
         require(read(path) == expected, "Stale plugins/index.json")
     else:
+        for metadata_path, data in refreshed.items():
+            write(metadata_path, data)
         write(path, expected)
 
 
@@ -88,14 +127,18 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("plugin", nargs="?", help="Plugin ID, or 'all'")
     parser.add_argument("--api", type=Path, help="Path to the launcher Plugin API DLL")
-    parser.add_argument("--check", action="store_true", help="Verify committed files without building")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--check", action="store_true", help="Verify committed files without building")
+    mode.add_argument("--refresh-metadata", action="store_true",
+                      help="Update display metadata without rebuilding DLLs")
     args = parser.parse_args()
     all_plugins = manifests()
-    if args.check:
+    if args.check or args.refresh_metadata:
         if args.plugin or args.api:
-            parser.error("--check takes no plugin or --api")
-        index(all_plugins, verify=True)
-        print(f"Verified {len(all_plugins)} direct plugins")
+            parser.error("Metadata modes take no plugin or --api")
+        index(all_plugins, verify=args.check, refresh_metadata=args.refresh_metadata)
+        action = "Verified" if args.check else "Refreshed metadata for"
+        print(f"{action} {len(all_plugins)} direct plugins")
         return
     if not args.plugin or not args.api or not args.api.is_file():
         parser.error("Provide a plugin ID (or all) and a built Plugin API DLL via --api")

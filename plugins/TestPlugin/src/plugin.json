@@ -27,5 +27,9 @@
       "type": "TestPlugin.Avalonia.Plugin"
     }
   ],
-  "dependencies": []
+  "dependencies": [],
+  "logo": {
+    "kind": "font",
+    "glyph": "★"
+  }
 }

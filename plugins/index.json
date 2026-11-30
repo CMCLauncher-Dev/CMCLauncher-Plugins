@@ -23,7 +23,21 @@
       "category": "utilities",
       "description": "Avalonia smoke-test plugin for embedded pages, configuration and cancellation",
       "version": "0.1.0-alpha.2",
-      "metadata": "TestPlugin/info.json"
+      "metadata": "TestPlugin/info.json",
+      "localizations": {
+        "ja-JP": {
+          "name": "テストプラグイン",
+          "description": "Avalonia ページの埋め込み、設定の読み書き、タスクのキャンセルを確認します。"
+        },
+        "zh-CN": {
+          "name": "测试插件",
+          "description": "用于验证 Avalonia 页面嵌入、配置读写和任务取消。"
+        }
+      },
+      "logo": {
+        "kind": "font",
+        "glyph": "★"
+      }
     }
   ]
 }

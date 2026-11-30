@@ -134,6 +134,9 @@
       },
       "minItems": 0,
       "uniqueItems": true
+    },
+    "logo": {
+      "$ref": "plugin-logo.schema.json"
     }
   },
   "required": [

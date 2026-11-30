@@ -13,6 +13,13 @@ plugins/
 
 `info.json` 声明入口类型、UI 框架、操作系统、CPU 架构、Plugin API 版本、启动器版本要求、文件大小和 SHA256。安装时请从同一个 Git 提交读取索引、配置和 DLL，并校验大小及 SHA256。加载 DLL 需要支持对应 Plugin API 和 UI 框架的宿主。
 
+## 本地化与标志
+
+- 在 `src/locales/` 中按语言添加 JSON，例如 `zh-CN.json`。可只填写 `name` 或 `description`。缺少翻译时回退到 `src/plugin.json` 的默认值。
+- 在 `src/plugin.json` 中配置可选的 `logo`。字体图标使用 `{"kind": "font", "glyph": "★"}`，可选填 `fontFamily`。图片使用 `{"kind": "png", "path": "assets/logo.png"}`，文件放在 `src/assets/` 且尺寸必须为 32×32 像素。保留 `icon` 作为回退。
+
+运行 `python scripts/publish_direct.py --refresh-metadata` 可同步名称、描述和标志到 `info.json` 与直发索引，无需重编 DLL。客户端需支持相应字段才能显示翻译和标志。
+
 ## 更新插件
 
 1. 更新对应插件的 `src/plugin.json` 版本和更新日志。

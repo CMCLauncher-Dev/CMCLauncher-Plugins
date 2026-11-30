@@ -2,6 +2,8 @@
 import argparse
 import json
 import re
+import struct
+import zlib
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -143,6 +145,38 @@ def source_file(root, name):
     return path
 
 
+def validate_png_logo(data):
+    header = bytes.fromhex("89504e470d0a1a0a0000000d49484452")
+    require(data.startswith(header) and len(data) >= 33, "Logo must be a PNG")
+    require(struct.unpack_from(">II", data, 16) == (32, 32), "PNG logo must be exactly 32×32")
+    offset = 8
+    has_image = False
+    while offset + 12 <= len(data):
+        size = struct.unpack_from(">I", data, offset)[0]
+        start = offset + 4
+        end = start + 4 + size
+        require(end + 4 <= len(data), "Truncated PNG logo")
+        kind = data[start:start + 4]
+        require(zlib.crc32(data[start:end]) == struct.unpack_from(">I", data, end)[0],
+                "Invalid PNG logo checksum")
+        if kind == b"IDAT":
+            has_image = has_image or size > 0
+        if kind == b"IEND":
+            require(size == 0 and end + 4 == len(data) and has_image, "Invalid PNG logo data")
+            return
+        offset = end + 4
+    raise ValueError("PNG logo is missing its end marker")
+
+
+def logo_asset(data):
+    logo = data.get("logo")
+    if logo and logo["kind"] == "png":
+        path = logo["path"]
+        require(path.startswith("assets/"), "Source logo must be under assets/")
+        return path
+    return None
+
+
 def manifests(root=ROOT):
     found = {}
     standard = (root / "src").glob("*/plugin.json")
@@ -153,6 +187,8 @@ def manifests(root=ROOT):
         pid = data["id"]
         require(pid not in found, f"Duplicate source ID: {pid}")
         source_file(path.parent, data["icon"])
+        if logo := logo_asset(data):
+            validate_png_logo(source_file(path.parent, logo).read_bytes())
         for name in ("CHANGELOG.md", "LICENSE", "build.json"):
             source_file(path.parent, name)
         found[pid] = (path.parent, data)

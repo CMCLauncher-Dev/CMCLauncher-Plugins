@@ -10,7 +10,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 import dnfile
 
 from validate import (ROOT, decode, manifest, manifests, read, require, safe_path,
-                      source_file, write)
+                      logo_asset, source_file, validate_png_logo, write)
 
 DOCS = ("LICENSE", "CHANGELOG.md", "THIRD-PARTY-NOTICES.md")
 
@@ -60,6 +60,9 @@ def verify(path, data, entry):
         deps_name = Path(entry["assembly"]).with_suffix(".deps.json").name
         require(all(n in names for n in (*DOCS, data["icon"], entry["assembly"], deps_name)),
                 "Package is missing required files")
+        if logo := logo_asset(data):
+            require(logo in names, "Package is missing its PNG logo")
+            validate_png_logo(archive.read(logo))
         deps = decode(archive.read(deps_name))
         runtime = deps["targets"][deps["runtimeTarget"]["name"]]
         for library, info in deps["libraries"].items():

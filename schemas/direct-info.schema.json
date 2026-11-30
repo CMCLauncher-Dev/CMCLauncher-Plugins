@@ -177,6 +177,19 @@
           "minimum": 1
         }
       }
+    },
+    "localizations": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[A-Za-z]{2,3}(?:-[A-Za-z]{4})?(?:-(?:[A-Za-z]{2}|[0-9]{3}))?$"
+      },
+      "additionalProperties": {
+        "$ref": "plugin-locale.schema.json"
+      }
+    },
+    "logo": {
+      "$ref": "plugin-logo.schema.json"
     }
   },
   "required": [
