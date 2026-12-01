@@ -43,3 +43,9 @@ WinUI 模板用 `WinUI`，构建需要 Windows x64。使用宿主提供的同版
 - PNG 使用 `"logo": {"kind": "png", "path": "assets/logo.png"}`。将 32×32 像素文件放入插件的 `src/assets/`。校验脚本会检查 PNG 格式、尺寸和数据块校验值。
 
 继续保留原有的 `icon`，供旧客户端或无法显示标志时回退。直发索引和 `info.json` 都会包含 `logo`，其中 PNG 路径相对于 `info.json`。只修改标志时，运行 `python scripts/publish_direct.py --refresh-metadata` 即可更新元数据，无需重新编译 DLL。
+
+## 临时下架与恢复
+
+在 `src/plugin.json` 中设置 `"delisted": true`，运行 `python scripts/publish_direct.py --refresh-metadata` 和 `python scripts/publish_direct.py --check`，然后提交源码清单、`info.json` 和 `plugins/index.json`。恢复时设为 `false`。省略源码字段时默认上架。
+
+已下架的条目仍可通过 ID 查询。启动器应将其从可安装列表隐藏，并在安装或更新前从同一 Git 提交检查详情中的 `delisted`。读取历史索引或详情时，缺少此字段可按 `false` 处理。该状态不删除仓库 DLL，也不自动禁用已安装副本或删除用户数据。

@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "nbt-editor-winui",
+  "name": "NBT Editor (WinUI)",
+  "version": "0.1.0-alpha.1",
+  "author": "CMCLauncher Dev",
+  "description": "Browse and edit Java Edition NBT files. Validates values and keeps an original backup.",
+  "category": "utilities",
+  "apiVersion": "0.1",
+  "minLauncherVersion": "1.0.5",
+  "preview": true,
+  "icon": "assets/icon.svg",
+  "license": "Apache-2.0",
+  "entryPoints": [
+    {
+      "uiFramework": "winui",
+      "platforms": [
+        "windows"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "assembly": "NbtEditorWinUI.WinUI.dll",
+      "type": "NbtEditorWinUI.WinUI.Plugin"
+    }
+  ],
+  "dependencies": []
+}

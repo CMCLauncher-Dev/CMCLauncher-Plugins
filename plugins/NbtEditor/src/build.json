@@ -1,0 +1,10 @@
+{
+  "avalonia": {
+    "project": "NbtEditor.Avalonia/NbtEditor.Avalonia.csproj",
+    "files": [
+      "NbtEditor.Core.dll",
+      "NbtEditor.Avalonia.dll",
+      "NbtEditor.Avalonia.deps.json"
+    ]
+  }
+}

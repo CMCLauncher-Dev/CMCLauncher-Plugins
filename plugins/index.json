@@ -7,6 +7,7 @@
       "category": "utilities",
       "description": "Embedded plugin development preview",
       "version": "0.1.0-alpha.1",
+      "delisted": false,
       "metadata": "ExamplePlugin/info.json"
     },
     {
@@ -15,7 +16,46 @@
       "category": "utilities",
       "description": "Example Plugin (WinUI) embedded plugin preview",
       "version": "0.1.0-alpha.1",
+      "delisted": false,
       "metadata": "ExamplePluginWinUI/info.json"
+    },
+    {
+      "id": "nbt-editor",
+      "name": "NBT Editor",
+      "category": "utilities",
+      "description": "Browse and edit Java Edition NBT files. Validates values and keeps an original backup.",
+      "version": "0.1.0-alpha.1",
+      "delisted": false,
+      "metadata": "NbtEditor/info.json",
+      "localizations": {
+        "ja-JP": {
+          "name": "NBT エディター (Avalonia)",
+          "description": "Java 版の NBT ファイルを閲覧・編集し、保存前に検証して元のファイルをバックアップします。"
+        },
+        "zh-CN": {
+          "name": "NBT 编辑器 (Avalonia)",
+          "description": "浏览和编辑 Java 版 NBT 文件，保存前校验并保留原始备份。"
+        }
+      }
+    },
+    {
+      "id": "nbt-editor-winui",
+      "name": "NBT Editor (WinUI)",
+      "category": "utilities",
+      "description": "Browse and edit Java Edition NBT files. Validates values and keeps an original backup.",
+      "version": "0.1.0-alpha.1",
+      "delisted": false,
+      "metadata": "NbtEditorWinUI/info.json",
+      "localizations": {
+        "ja-JP": {
+          "name": "NBT エディター (WinUI)",
+          "description": "Java 版の NBT ファイルを閲覧・編集し、保存前に検証して元のファイルをバックアップします。"
+        },
+        "zh-CN": {
+          "name": "NBT 编辑器 (WinUI)",
+          "description": "浏览和编辑 Java 版 NBT 文件，保存前校验并保留原始备份。"
+        }
+      }
     },
     {
       "id": "test-plugin",
@@ -23,6 +63,7 @@
       "category": "utilities",
       "description": "Avalonia smoke-test plugin for embedded pages, configuration and cancellation",
       "version": "0.1.0-alpha.2",
+      "delisted": false,
       "metadata": "TestPlugin/info.json",
       "localizations": {
         "ja-JP": {

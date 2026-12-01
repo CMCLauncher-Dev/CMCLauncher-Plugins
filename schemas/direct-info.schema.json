@@ -6,6 +6,9 @@
     "schemaVersion": {
       "const": 1
     },
+    "delisted": {
+      "type": "boolean"
+    },
     "id": {
       "type": "string",
       "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
@@ -194,6 +197,7 @@
   },
   "required": [
     "schemaVersion",
+    "delisted",
     "id",
     "name",
     "author",

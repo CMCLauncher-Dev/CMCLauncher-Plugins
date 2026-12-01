@@ -1,0 +1,10 @@
+{
+  "winui": {
+    "project": "NbtEditorWinUI.WinUI/NbtEditorWinUI.WinUI.csproj",
+    "files": [
+      "NbtEditor.Core.dll",
+      "NbtEditorWinUI.WinUI.dll",
+      "NbtEditorWinUI.WinUI.deps.json"
+    ]
+  }
+}

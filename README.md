@@ -32,6 +32,9 @@ plugins/
 - 发版不会直接/间接影响插件的更新/发布/删除
 - 发版仅为了统计新增/更新/移除的插件数量/情况
 - 发版中**不会**包含插件的dll文件
-[中文开发指南](docs/guide.zh.md) · [English guide](docs/guide.en.md) · [宿主集成清单](docs/host-integration.md)   
 
-         
+[中文开发指南](docs/guide.zh.md) · [English guide](docs/guide.en.md) · [宿主集成清单](docs/host-integration.md)
+
+## 临时下架插件
+
+维护者可在插件的 `src/plugin.json` 中设置 `"delisted": true`，再运行 `python scripts/publish_direct.py --refresh-metadata`。将源码清单、`info.json` 和 `plugins/index.json` 一起提交。恢复上架时将该字段改为 `false`，重复同一流程。无需重编 DLL。

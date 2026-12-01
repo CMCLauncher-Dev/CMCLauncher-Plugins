@@ -31,6 +31,7 @@
   "channel": "alpha",
   "changelog": "src/CHANGELOG.md",
   "licenseFile": "src/LICENSE",
+  "delisted": false,
   "download": {
     "kind": "dll",
     "path": "ExamplePlugin.Avalonia.dll",

@@ -30,3 +30,9 @@ Use the optional `logo` field in `src/plugin.json`.
 - For a PNG, use `"logo": {"kind": "png", "path": "assets/logo.png"}`. Put the 32×32 pixel file under `src/assets/`. Validation checks the PNG signature, dimensions and chunk checksums.
 
 Keep `icon` as the fallback for older clients or an unavailable logo. The direct index and `info.json` both include the optional logo. Resolve PNG paths relative to `info.json`. Run `python scripts/publish_direct.py --refresh-metadata` for logo-only changes.
+
+## Temporarily delist or restore a plugin
+
+Set `"delisted": true` in `src/plugin.json`, run `python scripts/publish_direct.py --refresh-metadata` followed by `python scripts/publish_direct.py --check`, and commit the source manifest, `info.json`, and `plugins/index.json`. Set the field to `false` to restore the listing. The source default is `false`.
+
+Delisted entries remain addressable by ID. Hide them from the installable list and check the detail's status before installation or upgrade, using files from the same Git commit. For older index or detail files, clients can treat a missing field as `false`. This flag preserves repository downloads, installed copies and user data.

@@ -53,6 +53,7 @@ def info(root, manifest, payload):
     result = {
         **manifest, "icon": f'src/{manifest["icon"]}', "channel": channel(manifest["version"]),
         "changelog": "src/CHANGELOG.md", "licenseFile": "src/LICENSE",
+        "delisted": manifest.get("delisted", False),
         "download": {"kind": "dll", "path": entry["assembly"], **integrity(payload)},
     }
     if result.get("logo", {}).get("kind") == "png":
@@ -77,15 +78,16 @@ def index(all_plugins, verify, refresh_metadata=False):
         actual = read(metadata_path)
         if refresh_metadata:
             unchanged = set(expected) | set(actual)
-            unchanged.difference_update(("name", "description", "localizations", "logo"))
+            unchanged.difference_update(("name", "description", "localizations", "logo", "delisted"))
             require(all(actual.get(key) == expected.get(key) for key in unchanged),
-                    f"Only display metadata can be refreshed without building: {pid}")
+                    f"Only display metadata and delisting can be refreshed without building: {pid}")
             if actual != expected:
                 refreshed[metadata_path] = expected
         else:
             require(actual == expected, f"Stale info.json for {pid}")
         rows.append({"id": pid, "name": manifest["name"], "category": manifest["category"],
                      "description": manifest["description"], "version": manifest["version"],
+                     "delisted": expected["delisted"],
                      "metadata": f"{folder.name}/info.json"})
         for field in ("localizations", "logo"):
             if field in expected:
@@ -130,7 +132,7 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--check", action="store_true", help="Verify committed files without building")
     mode.add_argument("--refresh-metadata", action="store_true",
-                      help="Update display metadata without rebuilding DLLs")
+                      help="Update display metadata and delisting without rebuilding DLLs")
     args = parser.parse_args()
     all_plugins = manifests()
     if args.check or args.refresh_metadata:

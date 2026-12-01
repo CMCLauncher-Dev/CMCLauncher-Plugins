@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <DefineConstants>$(DefineConstants);NBT_WINUI</DefineConstants>
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework><PlatformTarget>x64</PlatformTarget><RuntimeIdentifier>win-x64</RuntimeIdentifier><WindowsPackageType>None</WindowsPackageType><WindowsAppSDKSelfContained>false</WindowsAppSDKSelfContained>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(PluginApiAssembly)' != ''">
+    <DefineConstants>$(DefineConstants);CMC_PLUGIN_HOST</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(PluginApiAssembly)' != ''">
+    <Reference Include="CMCLauncher.Plugin.Abstractions" HintPath="$(PluginApiAssembly)" Private="false" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../../../NbtEditor/src/NbtEditor.Avalonia/Plugin.cs" Link="Plugin.cs" />
+    <ProjectReference Condition="'$(DirectPlugin)' != 'true'" Include="../../../NbtEditor/src/NbtEditor.Core/NbtEditor.Core.csproj" />
+    <Compile Condition="'$(DirectPlugin)' == 'true'" Include="../../../NbtEditor/src/NbtEditor.Core/**/*.cs" Exclude="../../../NbtEditor/src/NbtEditor.Core/obj/**;../../../NbtEditor/src/NbtEditor.Core/bin/**" />
+    <PackageReference Include="Microsoft.WindowsAppSDK.WinUI" Version="1.8.260803003" />
+    <PackageReference Include="Microsoft.WindowsAppSDK.DWrite" Version="1.8.25122902" />
+  </ItemGroup>
+</Project>

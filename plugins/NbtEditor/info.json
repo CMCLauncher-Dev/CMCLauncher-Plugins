@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "id": "nbt-editor",
+  "name": "NBT Editor",
+  "version": "0.1.0-alpha.1",
+  "author": "CMCLauncher Dev",
+  "description": "Browse and edit Java Edition NBT files. Validates values and keeps an original backup.",
+  "category": "utilities",
+  "apiVersion": "0.1",
+  "minLauncherVersion": "1.0.5",
+  "preview": true,
+  "icon": "src/assets/icon.svg",
+  "license": "Apache-2.0",
+  "entryPoints": [
+    {
+      "uiFramework": "avalonia",
+      "platforms": [
+        "windows",
+        "linux",
+        "macos"
+      ],
+      "architectures": [
+        "x64",
+        "arm64"
+      ],
+      "assembly": "NbtEditor.Avalonia.dll",
+      "type": "NbtEditor.Avalonia.Plugin"
+    }
+  ],
+  "dependencies": [],
+  "channel": "alpha",
+  "changelog": "src/CHANGELOG.md",
+  "licenseFile": "src/LICENSE",
+  "delisted": false,
+  "download": {
+    "kind": "dll",
+    "path": "NbtEditor.Avalonia.dll",
+    "sha256": "cfdc43822abc520e4c76b452d1f0959293bc297431a22c7487b20cd29a9f2e8f",
+    "size": 34816
+  },
+  "localizations": {
+    "ja-JP": {
+      "name": "NBT エディター (Avalonia)",
+      "description": "Java 版の NBT ファイルを閲覧・編集し、保存前に検証して元のファイルをバックアップします。"
+    },
+    "zh-CN": {
+      "name": "NBT 编辑器 (Avalonia)",
+      "description": "浏览和编辑 Java 版 NBT 文件，保存前校验并保留原始备份。"
+    }
+  }
+}

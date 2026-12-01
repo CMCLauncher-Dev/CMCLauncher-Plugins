@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "nbt-editor",
+  "name": "NBT Editor",
+  "version": "0.1.0-alpha.1",
+  "author": "CMCLauncher Dev",
+  "description": "Browse and edit Java Edition NBT files. Validates values and keeps an original backup.",
+  "category": "utilities",
+  "apiVersion": "0.1",
+  "minLauncherVersion": "1.0.5",
+  "preview": true,
+  "icon": "assets/icon.svg",
+  "license": "Apache-2.0",
+  "entryPoints": [
+    {
+      "uiFramework": "avalonia",
+      "platforms": [
+        "windows",
+        "linux",
+        "macos"
+      ],
+      "architectures": [
+        "x64",
+        "arm64"
+      ],
+      "assembly": "NbtEditor.Avalonia.dll",
+      "type": "NbtEditor.Avalonia.Plugin"
+    }
+  ],
+  "dependencies": []
+}
