@@ -1,4 +1,0 @@
-{
-  "name": "测试插件",
-  "description": "用于验证 Avalonia 页面嵌入、配置读写和任务取消。"
-}
