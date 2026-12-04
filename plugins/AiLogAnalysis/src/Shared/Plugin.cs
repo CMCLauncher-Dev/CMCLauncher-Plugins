@@ -60,7 +60,13 @@ internal class AnalysisPage : UserControl, IPluginPage
     private readonly TextBox log = new() { AcceptsReturn = true, Height = 210 };
     private readonly TextBox result = new() { AcceptsReturn = true, IsReadOnly = true, MinHeight = 120, MaxHeight = 420 };
     private readonly TextBlock status = new();
-    private readonly Expander provider = new();
+    private readonly TextBlock settingsStatus = new();
+    private readonly TextBlock pageTitle = new();
+    private readonly Button settingsButton = new();
+    private readonly Button saveSettings = new();
+    private readonly StackPanel settings = new() { Spacing = 12 };
+    private readonly StackPanel workspace = new() { Spacing = 18 };
+    private bool settingsOpen;
     private readonly StackPanel resultSection = new() { Spacing = 10 };
     private readonly ProgressBar progress = new() { Height = 4, IsIndeterminate = true };
     private readonly Button import = new();
@@ -95,22 +101,17 @@ internal class AnalysisPage : UserControl, IPluginPage
         model.MaxLength = 256;
         key.MaxLength = 2048;
 #if WINUI
-        log.TextWrapping = result.TextWrapping = status.TextWrapping = TextWrapping.Wrap;
+        log.TextWrapping = result.TextWrapping = settingsStatus.TextWrapping = status.TextWrapping = TextWrapping.Wrap;
         endpoint.PlaceholderText = "https://provider.example/v1/chat/completions";
 #else
-        log.TextWrapping = result.TextWrapping = status.TextWrapping = global::Avalonia.Media.TextWrapping.Wrap;
+        log.TextWrapping = result.TextWrapping = settingsStatus.TextWrapping = status.TextWrapping = global::Avalonia.Media.TextWrapping.Wrap;
         endpoint.Watermark = "https://provider.example/v1/chat/completions";
 #endif
 
         var panel = new StackPanel { Spacing = 18, Margin = new Thickness(16, 12, 16, 24), MaxWidth = 980 };
 
-        provider.Header = L("AI 服务设置", "AI provider settings");
-        provider.HorizontalAlignment = HorizontalAlignment.Stretch;
-        provider.HorizontalContentAlignment = HorizontalAlignment.Stretch;
-        provider.IsExpanded = !AnalysisClient.TryEndpoint(endpoint.Text ?? "", out _) ||
-            string.IsNullOrWhiteSpace(model.Text);
-
-        var settings = new StackPanel { Spacing = 12 };
+        panel.Children.Add(SectionHeader(pageTitle, settingsButton));
+        settingsButton.Click += (_, _) => ShowSettings(!settingsOpen);
         settings.Children.Add(Field(L("服务地址", "Provider URL"), endpoint));
         settings.Children.Add(Note(L("填写兼容 Chat Completions 的完整接口地址。",
             "Enter the full Chat Completions endpoint.")));
@@ -126,8 +127,6 @@ internal class AnalysisPage : UserControl, IPluginPage
         credentials.Children.Add(keyField);
         settings.Children.Add(credentials);
         settings.Children.Add(Note(L("密钥仅在当前页面会话中保留。", "The key is kept for this page only.")));
-        provider.Content = settings;
-        panel.Children.Add(provider);
 
         var marker = Path.Combine(configDirectory, "prompt-on-crash");
         if (typeof(IPlugin).Assembly.GetType("CMCLauncher.Plugin.IPluginCrashLogPage") is not null)
@@ -172,6 +171,14 @@ internal class AnalysisPage : UserControl, IPluginPage
 #endif
             settings.Children.Add(prompt);
         }
+        saveSettings.Content = L("保存设置", "Save settings");
+        saveSettings.HorizontalAlignment = HorizontalAlignment.Left;
+        saveSettings.Click += async (_, _) => await SaveSettingsAsync(settingsPath);
+        settings.Children.Add(saveSettings);
+        settings.Children.Add(settingsStatus);
+        SetVisible(settingsStatus, false);
+        panel.Children.Add(settings);
+
         var review = new StackPanel { Spacing = 10 };
         import.Content = L("导入文件", "Import file");
         import.Click += async (_, _) => await ImportAsync();
@@ -202,7 +209,7 @@ internal class AnalysisPage : UserControl, IPluginPage
         review.Children.Add(progress);
         review.Children.Add(status);
         SetVisible(status, !string.IsNullOrEmpty(status.Text));
-        panel.Children.Add(review);
+        workspace.Children.Add(review);
 
         var copy = new Button { Content = L("复制结果", "Copy result") };
         if (host is IPluginClipboard clipboard)
@@ -213,8 +220,10 @@ internal class AnalysisPage : UserControl, IPluginPage
         Automation.SetName(result, L("分析结果", "Analysis result"));
         resultSection.Children.Add(result);
         SetVisible(resultSection, false);
-        panel.Children.Add(resultSection);
+        workspace.Children.Add(resultSection);
+        panel.Children.Add(workspace);
         Content = panel;
+        ShowSettings(false);
     }
 
     private string L(string zh, string en) => chinese ? zh : en;
@@ -222,8 +231,18 @@ internal class AnalysisPage : UserControl, IPluginPage
 
     private void SetStatus(string text)
     {
-        status.Text = text;
-        SetVisible(status, true);
+        var feedback = settingsOpen ? settingsStatus : status;
+        feedback.Text = text;
+        SetVisible(feedback, true);
+    }
+
+    private void ShowSettings(bool visible)
+    {
+        settingsOpen = visible;
+        pageTitle.Text = visible ? L("AI 日志分析设置", "AI log analysis settings") : L("AI 日志分析", "AI Log Analysis");
+        settingsButton.Content = visible ? L("返回分析", "Back to analysis") : L("设置", "Settings");
+        SetVisible(settings, visible);
+        SetVisible(workspace, !visible);
     }
 
     private TextBlock Note(string text) =>
@@ -238,22 +257,22 @@ internal class AnalysisPage : UserControl, IPluginPage
         return field;
     }
 
-    private static Grid SectionHeader(string title, Button action)
+    private static Grid SectionHeader(string title, Button action) =>
+        SectionHeader(new TextBlock { Text = title }, action);
+
+    private static Grid SectionHeader(TextBlock title, Button action)
     {
         var header = new Grid();
         header.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         header.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        header.Children.Add(new TextBlock
-        {
-            Text = title,
-            FontSize = 19,
+        title.FontSize = 19;
 #if WINUI
-            FontWeight = FontWeights.SemiBold,
+        title.FontWeight = FontWeights.SemiBold;
 #else
-            FontWeight = global::Avalonia.Media.FontWeight.SemiBold,
+        title.FontWeight = global::Avalonia.Media.FontWeight.SemiBold;
 #endif
-            VerticalAlignment = VerticalAlignment.Center,
-        });
+        title.VerticalAlignment = VerticalAlignment.Center;
+        header.Children.Add(title);
         Grid.SetColumn(action, 1);
         header.Children.Add(action);
         return header;
@@ -315,24 +334,56 @@ internal class AnalysisPage : UserControl, IPluginPage
         }, "无法读取日志或错误报告。", "Could not read the log or error report.");
     }
 
-    private async Task AnalyzeAsync(string settingsPath)
+    private bool TryProvider(out Uri? uri, out string selectedModel)
     {
-        if (!AnalysisClient.TryEndpoint(endpoint.Text ?? "", out var uri))
+        selectedModel = model.Text?.Trim() ?? "";
+        if (!AnalysisClient.TryEndpoint(endpoint.Text ?? "", out uri))
         {
-            provider.IsExpanded = true;
+            ShowSettings(true);
             FocusField(endpoint);
             Status("请输入完整的 HTTPS 服务地址。本机服务也可使用 HTTP。",
                 "Enter the full HTTPS endpoint. HTTP is also supported for loopback services.");
-            return;
+            return false;
         }
-        var selectedModel = model.Text?.Trim() ?? "";
         if (selectedModel.Length == 0)
         {
-            provider.IsExpanded = true;
+            ShowSettings(true);
             FocusField(model);
             Status("请输入模型 ID。", "Enter a model ID.");
-            return;
+            return false;
         }
+        return true;
+    }
+
+    private async Task SaveSettingsAsync(string settingsPath)
+    {
+        if (!TryProvider(out var uri, out var selectedModel))
+            return;
+        await RunAsync(async token =>
+        {
+            await SaveProviderAsync(settingsPath, uri!, selectedModel, token);
+            Status("已保存服务地址和模型。", "Provider URL and model saved.");
+        }, "无法保存服务地址和模型。", "Could not save the provider URL and model.");
+    }
+
+    private async Task SaveProviderAsync(string settingsPath, Uri uri, string selectedModel, CancellationToken token)
+    {
+        Directory.CreateDirectory(configDirectory);
+        var temporary = settingsPath + "." + Guid.NewGuid().ToString("N") + ".tmp";
+        try
+        {
+            await File.WriteAllTextAsync(temporary,
+                JsonSerializer.Serialize(new ProviderSettings(uri.AbsoluteUri, selectedModel)), token);
+            token.ThrowIfCancellationRequested();
+            File.Move(temporary, settingsPath, overwrite: true);
+        }
+        finally { File.Delete(temporary); }
+    }
+
+    private async Task AnalyzeAsync(string settingsPath)
+    {
+        if (!TryProvider(out var uri, out var selectedModel))
+            return;
         var preview = log.Text ?? "";
         var text = AnalysisClient.Prepare(preview);
         if (string.IsNullOrWhiteSpace(text))
@@ -352,7 +403,7 @@ internal class AnalysisPage : UserControl, IPluginPage
         var apiKey = KeyText.Trim();
         if (apiKey.Any(char.IsControl))
         {
-            provider.IsExpanded = true;
+            ShowSettings(true);
             FocusField(key);
             Status("API 密钥包含无效字符。", "The API key contains invalid characters.");
             return;
@@ -381,16 +432,7 @@ internal class AnalysisPage : UserControl, IPluginPage
 
             try
             {
-                Directory.CreateDirectory(configDirectory);
-                var temporary = settingsPath + "." + Guid.NewGuid().ToString("N") + ".tmp";
-                try
-                {
-                    await File.WriteAllTextAsync(temporary,
-                        JsonSerializer.Serialize(new ProviderSettings(uri!.AbsoluteUri, selectedModel)), token);
-                    token.ThrowIfCancellationRequested();
-                    File.Move(temporary, settingsPath, overwrite: true);
-                }
-                finally { File.Delete(temporary); }
+                await SaveProviderAsync(settingsPath, uri!, selectedModel, token);
                 Status("分析完成。", "Analysis complete.");
             }
             catch (Exception error) when (error is IOException or UnauthorizedAccessException)
@@ -407,7 +449,7 @@ internal class AnalysisPage : UserControl, IPluginPage
             return;
         using var current = new CancellationTokenSource();
         operation = current;
-        analyze.IsEnabled = import.IsEnabled = false;
+        analyze.IsEnabled = import.IsEnabled = saveSettings.IsEnabled = false;
         endpoint.IsEnabled = model.IsEnabled = key.IsEnabled = false;
         log.IsReadOnly = true;
         SetVisible(cancel, true);
@@ -421,7 +463,7 @@ internal class AnalysisPage : UserControl, IPluginPage
         {
             if (code is System.Net.HttpStatusCode.Unauthorized or System.Net.HttpStatusCode.Forbidden)
             {
-                provider.IsExpanded = true;
+                ShowSettings(true);
                 SetStatus(L("服务拒绝了请求，请检查 API 密钥及模型权限。",
                     "The provider denied access. Check the API key and model permissions.") + $" (HTTP {(int)code})");
             }
@@ -436,7 +478,7 @@ internal class AnalysisPage : UserControl, IPluginPage
         finally
         {
             operation = null;
-            analyze.IsEnabled = import.IsEnabled = !leaving;
+            analyze.IsEnabled = import.IsEnabled = saveSettings.IsEnabled = !leaving;
             endpoint.IsEnabled = model.IsEnabled = key.IsEnabled = !leaving;
             log.IsReadOnly = leaving;
             SetVisible(cancel, false);
