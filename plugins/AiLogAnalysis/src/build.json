@@ -1,0 +1,10 @@
+{
+  "avalonia": {
+    "project": "AiLogAnalysis.Avalonia/AiLogAnalysis.Avalonia.csproj",
+    "files": [
+      "AiLogAnalysis.Avalonia.dll",
+      "AiLogAnalysis.Avalonia.deps.json"
+    ],
+    "directOnly": true
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-log-analysis",
+  "name": "AI Log Analysis (Avalonia)",
+  "version": "0.1.0",
+  "author": "CMCLauncher Dev",
+  "description": "Diagnose Minecraft errors using a configurable AI provider.",
+  "category": "utilities",
+  "apiVersion": "0.1",
+  "minLauncherVersion": "1.0.5",
+  "icon": "src/assets/icon.svg",
+  "logo": {
+    "kind": "font",
+    "glyph": "✦"
+  },
+  "license": "Apache-2.0",
+  "entryPoints": [
+    {
+      "uiFramework": "avalonia",
+      "platforms": [
+        "windows",
+        "linux",
+        "macos"
+      ],
+      "architectures": [
+        "x64",
+        "arm64"
+      ],
+      "assembly": "AiLogAnalysis.Avalonia.dll",
+      "type": "AiLogAnalysis.Plugin"
+    }
+  ],
+  "dependencies": [],
+  "preview": false,
+  "channel": "stable",
+  "changelog": "src/CHANGELOG.md",
+  "licenseFile": "src/LICENSE",
+  "delisted": false,
+  "download": {
+    "kind": "dll",
+    "path": "AiLogAnalysis.Avalonia.dll",
+    "sha256": "fcf531996038dd9ea580703a706c64e27496e3df44ebe3f9004ce19c8ed6e183",
+    "size": 40448
+  },
+  "localizations": {
+    "zh-CN": {
+      "name": "AI 错误日志分析（Avalonia）",
+      "description": "使用可配置的 AI 服务分析 Minecraft 崩溃和错误日志。"
+    }
+  }
+}

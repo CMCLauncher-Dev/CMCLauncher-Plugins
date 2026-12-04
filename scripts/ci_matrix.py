@@ -2,14 +2,16 @@
 import json
 import os
 
-from validate import manifests
+from validate import manifests, read
 
 
 def emit(plugins, release=False):
     rows = []
-    for pid, (_, data) in plugins.items():
+    for pid, (root, data) in plugins.items():
         for entry in data["entryPoints"]:
             ui = entry["uiFramework"]
+            if not release and read(root / "build.json")[ui].get("directOnly", False):
+                continue
             runners = {"windows": "windows-2022", "linux": "ubuntu-24.04", "macos": "macos-15"}
             platforms = [entry["platforms"][0]] if release else entry["platforms"]
             for platform in platforms:

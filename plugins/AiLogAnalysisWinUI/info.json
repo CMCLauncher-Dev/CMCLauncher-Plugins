@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-log-analysis-winui",
+  "name": "AI Log Analysis (WinUI)",
+  "version": "0.1.0",
+  "author": "CMCLauncher Dev",
+  "description": "Diagnose Minecraft errors using a configurable AI provider.",
+  "category": "utilities",
+  "apiVersion": "0.1",
+  "minLauncherVersion": "1.0.5",
+  "icon": "src/assets/icon.svg",
+  "logo": {
+    "kind": "font",
+    "glyph": "✦"
+  },
+  "license": "Apache-2.0",
+  "entryPoints": [
+    {
+      "uiFramework": "winui",
+      "platforms": [
+        "windows"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "assembly": "AiLogAnalysis.WinUI.dll",
+      "type": "AiLogAnalysis.Plugin"
+    }
+  ],
+  "dependencies": [],
+  "preview": false,
+  "channel": "stable",
+  "changelog": "src/CHANGELOG.md",
+  "licenseFile": "src/LICENSE",
+  "delisted": false,
+  "download": {
+    "kind": "dll",
+    "path": "AiLogAnalysis.WinUI.dll",
+    "sha256": "da8aac2b6eb878cb7cc78ae350ffb38cb4f698a29bcb1126112e85ec7ec058a1",
+    "size": 40960
+  },
+  "localizations": {
+    "zh-CN": {
+      "name": "AI 错误日志分析（WinUI）",
+      "description": "使用可配置的 AI 服务分析 Minecraft 崩溃和错误日志。"
+    }
+  }
+}

@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="CMCLauncher.Plugin.Abstractions" HintPath="$(PluginApiAssembly)" Private="false" />
+    <Compile Include="../Shared/*.cs" Link="%(Filename)%(Extension)" />
+    <PackageReference Include="Avalonia" Version="11.3.23" ExcludeAssets="runtime" />
+  </ItemGroup>
+</Project>

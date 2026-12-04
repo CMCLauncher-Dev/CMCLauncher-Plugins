@@ -105,6 +105,8 @@ def build(root, data, ui, destination):
     require(len(entries) == 1, f"Expected one entry for {ui}")
     entry = entries[0]
     config = read(root / "build.json")[ui]
+    require(not config.get("directOnly", False),
+            "This plugin uses direct DLL distribution. Use scripts/publish_direct.py with --api.")
     project = source_file(root, config["project"])
     require(project.suffix == ".csproj", "Build project must be a .csproj")
     destination.mkdir(parents=True, exist_ok=True)

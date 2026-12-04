@@ -2,6 +2,44 @@
   "schemaVersion": 1,
   "plugins": [
     {
+      "id": "ai-log-analysis",
+      "name": "AI Log Analysis (Avalonia)",
+      "category": "utilities",
+      "description": "Diagnose Minecraft errors using a configurable AI provider.",
+      "version": "0.1.0",
+      "delisted": false,
+      "metadata": "AiLogAnalysis/info.json",
+      "localizations": {
+        "zh-CN": {
+          "name": "AI 错误日志分析（Avalonia）",
+          "description": "使用可配置的 AI 服务分析 Minecraft 崩溃和错误日志。"
+        }
+      },
+      "logo": {
+        "kind": "font",
+        "glyph": "✦"
+      }
+    },
+    {
+      "id": "ai-log-analysis-winui",
+      "name": "AI Log Analysis (WinUI)",
+      "category": "utilities",
+      "description": "Diagnose Minecraft errors using a configurable AI provider.",
+      "version": "0.1.0",
+      "delisted": false,
+      "metadata": "AiLogAnalysisWinUI/info.json",
+      "localizations": {
+        "zh-CN": {
+          "name": "AI 错误日志分析（WinUI）",
+          "description": "使用可配置的 AI 服务分析 Minecraft 崩溃和错误日志。"
+        }
+      },
+      "logo": {
+        "kind": "font",
+        "glyph": "✦"
+      }
+    },
+    {
       "id": "example-plugin",
       "name": "Example Plugin",
       "category": "utilities",

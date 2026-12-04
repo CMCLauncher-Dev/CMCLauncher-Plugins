@@ -1,0 +1,10 @@
+{
+  "winui": {
+    "project": "AiLogAnalysis.WinUI/AiLogAnalysis.WinUI.csproj",
+    "files": [
+      "AiLogAnalysis.WinUI.dll",
+      "AiLogAnalysis.WinUI.deps.json"
+    ],
+    "directOnly": true
+  }
+}

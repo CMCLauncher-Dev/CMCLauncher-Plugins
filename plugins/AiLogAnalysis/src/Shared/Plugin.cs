@@ -1,0 +1,455 @@
+#if WINUI
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using VisualElement = Microsoft.UI.Xaml.UIElement;
+using Automation = Microsoft.UI.Xaml.Automation.AutomationProperties;
+using FontWeights = Microsoft.UI.Text.FontWeights;
+#else
+using Avalonia;
+using Avalonia.Controls;
+using VisualElement = Avalonia.Controls.Control;
+using Avalonia.Layout;
+using Automation = Avalonia.Automation.AutomationProperties;
+
+#endif
+using System.Runtime.CompilerServices;
+using System.Text.Json;
+using CMCLauncher.Plugin;
+
+namespace AiLogAnalysis;
+
+public sealed class Plugin : IPluginPageFactory<Control>
+{
+    private IPluginHost host = null!;
+
+    public ValueTask InitializeAsync(IPluginHost host, CancellationToken cancellationToken)
+    {
+        this.host = host;
+        return ValueTask.CompletedTask;
+    }
+    public ValueTask EnableAsync(CancellationToken cancellationToken) => ValueTask.CompletedTask;
+    public ValueTask DisableAsync(CancellationToken cancellationToken) => ValueTask.CompletedTask;
+    public ValueTask DisposeAsync() => ValueTask.CompletedTask;
+
+    public Control CreatePage(CancellationToken cancellationToken) =>
+        typeof(IPlugin).Assembly.GetType("CMCLauncher.Plugin.IPluginCrashLogPage") is null
+            ? new AnalysisPage(host)
+            : CreateCrashPage();
+
+    // Keep the newer optional interface out of the factory method's JIT dependencies.
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private Control CreateCrashPage() => new CrashAnalysisPage(host);
+
+    private sealed class CrashAnalysisPage(IPluginHost host) : AnalysisPage(host), IPluginCrashLogPage;
+}
+
+internal class AnalysisPage : UserControl, IPluginPage
+{
+    private readonly IPluginHost host;
+    private readonly bool chinese;
+    private readonly string configDirectory;
+    private readonly TextBox endpoint = new();
+    private readonly TextBox model = new();
+#if WINUI
+    private readonly PasswordBox key = new();
+    private string KeyText { get => key.Password; set => key.Password = value; }
+#else
+    private readonly TextBox key = new() { PasswordChar = '●' };
+    private string KeyText { get => key.Text ?? ""; set => key.Text = value; }
+#endif
+    private readonly TextBox log = new() { AcceptsReturn = true, Height = 210 };
+    private readonly TextBox result = new() { AcceptsReturn = true, IsReadOnly = true, MinHeight = 120, MaxHeight = 420 };
+    private readonly TextBlock status = new();
+    private readonly Expander provider = new();
+    private readonly StackPanel resultSection = new() { Spacing = 10 };
+    private readonly ProgressBar progress = new() { Height = 4, IsIndeterminate = true };
+    private readonly Button import = new();
+    private readonly Button analyze = new();
+    private readonly Button cancel = new();
+    private CancellationTokenSource? operation;
+    private bool leaving;
+
+    private sealed record ProviderSettings(string Endpoint, string Model);
+
+    public AnalysisPage(IPluginHost host)
+    {
+        this.host = host;
+        chinese = host.Language.StartsWith("zh", StringComparison.OrdinalIgnoreCase);
+        configDirectory = Path.Combine(host.DataDirectory, "config");
+        var settingsPath = Path.Combine(configDirectory, "provider.json");
+        try
+        {
+            if (File.Exists(settingsPath) &&
+                JsonSerializer.Deserialize<ProviderSettings>(File.ReadAllText(settingsPath)) is { } savedProvider)
+            {
+                endpoint.Text = savedProvider.Endpoint;
+                model.Text = savedProvider.Model;
+            }
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException)
+        {
+            Status("无法读取已保存的服务设置。", "Could not read saved provider settings.");
+        }
+
+        endpoint.MaxLength = 2048;
+        model.MaxLength = 256;
+        key.MaxLength = 2048;
+#if WINUI
+        log.TextWrapping = result.TextWrapping = status.TextWrapping = TextWrapping.Wrap;
+        endpoint.PlaceholderText = "https://provider.example/v1/chat/completions";
+#else
+        log.TextWrapping = result.TextWrapping = status.TextWrapping = global::Avalonia.Media.TextWrapping.Wrap;
+        endpoint.Watermark = "https://provider.example/v1/chat/completions";
+#endif
+
+        var panel = new StackPanel { Spacing = 18, Margin = new Thickness(16, 12, 16, 24), MaxWidth = 980 };
+
+        provider.Header = L("AI 服务设置", "AI provider settings");
+        provider.HorizontalAlignment = HorizontalAlignment.Stretch;
+        provider.HorizontalContentAlignment = HorizontalAlignment.Stretch;
+        provider.IsExpanded = !AnalysisClient.TryEndpoint(endpoint.Text ?? "", out _) ||
+            string.IsNullOrWhiteSpace(model.Text);
+
+        var settings = new StackPanel { Spacing = 12 };
+        settings.Children.Add(Field(L("服务地址", "Provider URL"), endpoint));
+        settings.Children.Add(Note(L("填写兼容 Chat Completions 的完整接口地址。",
+            "Enter the full Chat Completions endpoint.")));
+        var credentials = new Grid();
+        credentials.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        credentials.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        var modelField = Field(L("模型 ID", "Model ID"), model);
+        modelField.Margin = new Thickness(0, 0, 6, 0);
+        var keyField = Field(L("API 密钥（可选）", "API key (optional)"), key);
+        keyField.Margin = new Thickness(6, 0, 0, 0);
+        Grid.SetColumn(keyField, 1);
+        credentials.Children.Add(modelField);
+        credentials.Children.Add(keyField);
+        settings.Children.Add(credentials);
+        settings.Children.Add(Note(L("密钥仅在当前页面会话中保留。", "The key is kept for this page only.")));
+        provider.Content = settings;
+        panel.Children.Add(provider);
+
+        var marker = Path.Combine(configDirectory, "prompt-on-crash");
+        if (typeof(IPlugin).Assembly.GetType("CMCLauncher.Plugin.IPluginCrashLogPage") is not null)
+        {
+            var prompt = new CheckBox
+            {
+                Content = L("游戏崩溃后提示打开分析", "Offer to open analysis after a game crash"),
+                IsChecked = File.Exists(marker),
+            };
+            var restoring = false;
+            void SavePrompt(bool enabled)
+            {
+                if (restoring)
+                    return;
+                try
+                {
+                    if (enabled)
+                    {
+                        Directory.CreateDirectory(configDirectory);
+                        using var file = File.Open(marker, FileMode.OpenOrCreate, FileAccess.Write);
+                    }
+                    else
+                    {
+                        if (File.Exists(marker))
+                            File.Delete(marker);
+                    }
+                    Status("已保存崩溃提示设置。", "Crash prompt setting saved.");
+                }
+                catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+                {
+                    restoring = true;
+                    prompt.IsChecked = File.Exists(marker);
+                    restoring = false;
+                    Status("无法保存崩溃提示设置。", "Could not save the crash prompt setting.");
+                }
+            }
+#if WINUI
+            prompt.Checked += (_, _) => SavePrompt(true);
+            prompt.Unchecked += (_, _) => SavePrompt(false);
+#else
+            prompt.IsCheckedChanged += (_, _) => SavePrompt(prompt.IsChecked == true);
+#endif
+            settings.Children.Add(prompt);
+        }
+        var review = new StackPanel { Spacing = 10 };
+        import.Content = L("导入文件", "Import file");
+        import.Click += async (_, _) => await ImportAsync();
+        review.Children.Add(SectionHeader(L("日志预览", "Log preview"), import));
+        review.Children.Add(Note(L("粘贴日志，或导入 .log、.txt 和 CMCLauncher 错误报告 ZIP。",
+            "Paste a log or import a .log, .txt, or CMCLauncher report ZIP.")));
+        Automation.SetName(log, L("日志预览", "Log preview"));
+        review.Children.Add(log);
+        review.Children.Add(Note(L("发送前请检查预览并移除隐私信息。日志将发送到所配置的 AI 服务。",
+            "Review the preview and remove private details before sending it to the configured AI provider.")));
+
+        var actions = new StackPanel { Spacing = 8, Orientation = Orientation.Horizontal };
+        analyze.Content = L("发送并分析", "Send and analyze");
+        analyze.Click += async (_, _) => await AnalyzeAsync(settingsPath);
+#if WINUI
+        if (Application.Current.Resources.TryGetValue("AccentButtonStyle", out var accent) && accent is Style style)
+            analyze.Style = style;
+#else
+        analyze.Classes.Add("accent");
+#endif
+        cancel.Content = L("取消", "Cancel");
+        cancel.Click += (_, _) => operation?.Cancel();
+        actions.Children.Add(analyze);
+        actions.Children.Add(cancel);
+        SetVisible(cancel, false);
+        review.Children.Add(actions);
+        SetVisible(progress, false);
+        review.Children.Add(progress);
+        review.Children.Add(status);
+        SetVisible(status, !string.IsNullOrEmpty(status.Text));
+        panel.Children.Add(review);
+
+        var copy = new Button { Content = L("复制结果", "Copy result") };
+        if (host is IPluginClipboard clipboard)
+            copy.Click += async (_, _) => await CopyResultAsync(clipboard);
+        else
+            SetVisible(copy, false);
+        resultSection.Children.Add(SectionHeader(L("分析结果", "Analysis result"), copy));
+        Automation.SetName(result, L("分析结果", "Analysis result"));
+        resultSection.Children.Add(result);
+        SetVisible(resultSection, false);
+        panel.Children.Add(resultSection);
+        Content = panel;
+    }
+
+    private string L(string zh, string en) => chinese ? zh : en;
+    private void Status(string zh, string en) => SetStatus(L(zh, en));
+
+    private void SetStatus(string text)
+    {
+        status.Text = text;
+        SetVisible(status, true);
+    }
+
+    private TextBlock Note(string text) =>
+        new() { Text = text, TextWrapping = status.TextWrapping, FontSize = 13, Opacity = 0.85 };
+
+    private static StackPanel Field(string label, Control input)
+    {
+        Automation.SetName(input, label);
+        var field = new StackPanel { Spacing = 5 };
+        field.Children.Add(new TextBlock { Text = label });
+        field.Children.Add(input);
+        return field;
+    }
+
+    private static Grid SectionHeader(string title, Button action)
+    {
+        var header = new Grid();
+        header.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        header.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        header.Children.Add(new TextBlock
+        {
+            Text = title,
+            FontSize = 19,
+#if WINUI
+            FontWeight = FontWeights.SemiBold,
+#else
+            FontWeight = global::Avalonia.Media.FontWeight.SemiBold,
+#endif
+            VerticalAlignment = VerticalAlignment.Center,
+        });
+        Grid.SetColumn(action, 1);
+        header.Children.Add(action);
+        return header;
+    }
+
+    private static void SetVisible(VisualElement control, bool visible)
+    {
+#if WINUI
+        control.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
+#else
+        control.IsVisible = visible;
+#endif
+    }
+
+    private static void FocusField(Control control)
+    {
+#if WINUI
+        control.Focus(FocusState.Programmatic);
+#else
+        control.Focus();
+#endif
+    }
+
+    private async Task CopyResultAsync(IPluginClipboard clipboard)
+    {
+        try
+        {
+            await clipboard.CopyTextAsync(result.Text ?? "");
+            Status("已复制分析结果。", "Analysis copied.");
+        }
+        catch (Exception error) when (error is IOException or InvalidOperationException or UnauthorizedAccessException)
+        {
+            Status("无法复制分析结果。", "Could not copy the analysis.");
+        }
+    }
+
+    public void LoadCrashLog(string text)
+    {
+        log.Text = AnalysisClient.Prepare(text);
+        Status("已载入本次崩溃日志，请检查后再发送。", "Crash log loaded. Review it before sending.");
+    }
+
+    private async Task ImportAsync()
+    {
+        if (host is not IPluginFilePicker picker)
+            return;
+        await RunAsync(async token =>
+        {
+            var path = await picker.PickFileAsync(token);
+            if (path is null)
+                return;
+            if (Path.GetExtension(path).ToLowerInvariant() is not (".log" or ".txt" or ".zip"))
+            {
+                Status("请选择 .log、.txt 或 .zip 文件。", "Choose a .log, .txt, or .zip file.");
+                return;
+            }
+            log.Text = await AnalysisClient.ReadLogAsync(path, token);
+            Status("日志已载入，请检查预览。", "Log loaded. Review the preview.");
+        }, "无法读取日志或错误报告。", "Could not read the log or error report.");
+    }
+
+    private async Task AnalyzeAsync(string settingsPath)
+    {
+        if (!AnalysisClient.TryEndpoint(endpoint.Text ?? "", out var uri))
+        {
+            provider.IsExpanded = true;
+            FocusField(endpoint);
+            Status("请输入完整的 HTTPS 服务地址。本机服务也可使用 HTTP。",
+                "Enter the full HTTPS endpoint. HTTP is also supported for loopback services.");
+            return;
+        }
+        var selectedModel = model.Text?.Trim() ?? "";
+        if (selectedModel.Length == 0)
+        {
+            provider.IsExpanded = true;
+            FocusField(model);
+            Status("请输入模型 ID。", "Enter a model ID.");
+            return;
+        }
+        var preview = log.Text ?? "";
+        var text = AnalysisClient.Prepare(preview);
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            FocusField(log);
+            Status("请导入或粘贴日志。", "Import or paste a log.");
+            return;
+        }
+        if (!string.Equals(text, log.Text, StringComparison.Ordinal))
+        {
+            log.Text = text;
+            Status("已遮盖常见凭据，请检查预览，再点一次「发送并分析」。",
+                "Common credentials were masked. Review the preview and select Send and analyze again.");
+            return;
+        }
+
+        var apiKey = KeyText.Trim();
+        if (apiKey.Any(char.IsControl))
+        {
+            provider.IsExpanded = true;
+            FocusField(key);
+            Status("API 密钥包含无效字符。", "The API key contains invalid characters.");
+            return;
+        }
+        SetVisible(resultSection, false);
+        result.Text = "";
+        SetVisible(progress, true);
+        Status("正在分析日志…", "Analyzing log…");
+        await RunAsync(async token =>
+        {
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
+            timeout.CancelAfter(TimeSpan.FromSeconds(90));
+            try
+            {
+                var analysis = await AnalysisClient.AnalyzeAsync(uri!, selectedModel, apiKey, text,
+                    chinese ? "Simplified Chinese" : "English", timeout.Token);
+                token.ThrowIfCancellationRequested();
+                result.Text = analysis;
+                SetVisible(resultSection, true);
+            }
+            catch (OperationCanceledException) when (!token.IsCancellationRequested && timeout.IsCancellationRequested)
+            {
+                Status("AI 服务响应超时。", "The AI provider timed out.");
+                return;
+            }
+
+            try
+            {
+                Directory.CreateDirectory(configDirectory);
+                var temporary = settingsPath + "." + Guid.NewGuid().ToString("N") + ".tmp";
+                try
+                {
+                    await File.WriteAllTextAsync(temporary,
+                        JsonSerializer.Serialize(new ProviderSettings(uri!.AbsoluteUri, selectedModel)), token);
+                    token.ThrowIfCancellationRequested();
+                    File.Move(temporary, settingsPath, overwrite: true);
+                }
+                finally { File.Delete(temporary); }
+                Status("分析完成。", "Analysis complete.");
+            }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+            {
+                Status("分析完成，但无法保存服务地址和模型。", "Analysis complete. Could not save the provider URL and model.");
+            }
+        }, "分析失败，请检查服务地址、模型和密钥。", "Analysis failed. Check the provider URL, model, and key.");
+        SetVisible(progress, false);
+    }
+
+    private async Task RunAsync(Func<CancellationToken, Task> action, string errorZh, string errorEn)
+    {
+        if (operation is not null || leaving)
+            return;
+        using var current = new CancellationTokenSource();
+        operation = current;
+        analyze.IsEnabled = import.IsEnabled = false;
+        endpoint.IsEnabled = model.IsEnabled = key.IsEnabled = false;
+        log.IsReadOnly = true;
+        SetVisible(cancel, true);
+        try { await action(current.Token); }
+        catch (OperationCanceledException) when (current.IsCancellationRequested)
+        {
+            if (!leaving)
+                Status("已取消。", "Canceled.");
+        }
+        catch (HttpRequestException error) when (error.StatusCode is { } code)
+        {
+            if (code is System.Net.HttpStatusCode.Unauthorized or System.Net.HttpStatusCode.Forbidden)
+            {
+                provider.IsExpanded = true;
+                SetStatus(L("服务拒绝了请求，请检查 API 密钥及模型权限。",
+                    "The provider denied access. Check the API key and model permissions.") + $" (HTTP {(int)code})");
+            }
+            else
+                SetStatus(L(errorZh, errorEn) + $" (HTTP {(int)code})");
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidDataException
+            or HttpRequestException or JsonException or FormatException or ArgumentException or InvalidOperationException)
+        {
+            Status(errorZh, errorEn);
+        }
+        finally
+        {
+            operation = null;
+            analyze.IsEnabled = import.IsEnabled = !leaving;
+            endpoint.IsEnabled = model.IsEnabled = key.IsEnabled = !leaving;
+            log.IsReadOnly = leaving;
+            SetVisible(cancel, false);
+        }
+    }
+
+    public ValueTask EnterAsync(CancellationToken cancellationToken) => ValueTask.CompletedTask;
+    public ValueTask LeaveAsync(CancellationToken cancellationToken) => DisposeAsync();
+    public ValueTask DisposeAsync()
+    {
+        leaving = true;
+        operation?.Cancel();
+        KeyText = "";
+        return ValueTask.CompletedTask;
+    }
+}

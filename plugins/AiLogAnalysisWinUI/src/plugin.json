@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-log-analysis-winui",
+  "name": "AI Log Analysis (WinUI)",
+  "version": "0.1.0",
+  "author": "CMCLauncher Dev",
+  "description": "Diagnose Minecraft errors using a configurable AI provider.",
+  "category": "utilities",
+  "apiVersion": "0.1",
+  "minLauncherVersion": "1.0.5",
+  "icon": "assets/icon.svg",
+  "logo": {
+    "kind": "font",
+    "glyph": "✦"
+  },
+  "license": "Apache-2.0",
+  "entryPoints": [
+    {
+      "uiFramework": "winui",
+      "platforms": [
+        "windows"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "assembly": "AiLogAnalysis.WinUI.dll",
+      "type": "AiLogAnalysis.Plugin"
+    }
+  ],
+  "dependencies": [],
+  "preview": false
+}
