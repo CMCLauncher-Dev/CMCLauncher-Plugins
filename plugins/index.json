@@ -6,7 +6,7 @@
       "name": "AI Log Analysis (Avalonia)",
       "category": "utilities",
       "description": "Diagnose Minecraft errors using a configurable AI provider.",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "delisted": false,
       "metadata": "AiLogAnalysis/info.json",
       "localizations": {
@@ -25,7 +25,7 @@
       "name": "AI Log Analysis (WinUI)",
       "category": "utilities",
       "description": "Diagnose Minecraft errors using a configurable AI provider.",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "delisted": false,
       "metadata": "AiLogAnalysisWinUI/info.json",
       "localizations": {

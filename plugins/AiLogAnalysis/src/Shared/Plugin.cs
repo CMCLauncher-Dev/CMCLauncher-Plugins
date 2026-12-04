@@ -1,7 +1,7 @@
 #if WINUI
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using VisualElement = Microsoft.UI.Xaml.UIElement;
+using VisualElement = Microsoft.UI.Xaml.FrameworkElement;
 using Automation = Microsoft.UI.Xaml.Automation.AutomationProperties;
 using FontWeights = Microsoft.UI.Text.FontWeights;
 #else
@@ -60,6 +60,14 @@ internal class AnalysisPage : UserControl, IPluginPage
     private readonly TextBox log = new() { AcceptsReturn = true, Height = 210 };
     private readonly TextBox result = new() { AcceptsReturn = true, IsReadOnly = true, MinHeight = 120, MaxHeight = 420 };
     private readonly TextBlock status = new();
+    private readonly TextBlock sourceInfo = new();
+    private readonly TextBlock lengthInfo = new();
+    private readonly TextBlock providerInfo = new();
+    private readonly TextBlock resultHint = new();
+    private readonly Button clearLog = new();
+    private string? sourceName;
+    private string? sourceText;
+    private string? analyzedText;
     private readonly TextBlock settingsStatus = new();
     private readonly TextBlock pageTitle = new();
     private readonly Button settingsButton = new();
@@ -107,6 +115,10 @@ internal class AnalysisPage : UserControl, IPluginPage
         log.TextWrapping = result.TextWrapping = settingsStatus.TextWrapping = status.TextWrapping = global::Avalonia.Media.TextWrapping.Wrap;
         endpoint.Watermark = "https://provider.example/v1/chat/completions";
 #endif
+
+        sourceInfo.TextWrapping = lengthInfo.TextWrapping = providerInfo.TextWrapping =
+            resultHint.TextWrapping = status.TextWrapping;
+        sourceInfo.FontSize = lengthInfo.FontSize = providerInfo.FontSize = resultHint.FontSize = 13;
 
         var panel = new StackPanel { Spacing = 18, Margin = new Thickness(16, 12, 16, 24), MaxWidth = 980 };
 
@@ -182,11 +194,33 @@ internal class AnalysisPage : UserControl, IPluginPage
         var review = new StackPanel { Spacing = 10 };
         import.Content = L("导入文件", "Import file");
         import.Click += async (_, _) => await ImportAsync();
-        review.Children.Add(SectionHeader(L("日志预览", "Log preview"), import));
+        clearLog.Content = L("清空", "Clear");
+        clearLog.Click += (_, _) =>
+        {
+            SetLog("", null);
+            SetVisible(status, false);
+            FocusField(log);
+        };
+        var logActions = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+        logActions.Children.Add(import);
+        logActions.Children.Add(clearLog);
+        review.Children.Add(SectionHeader(L("日志预览", "Log preview"), logActions));
         review.Children.Add(Note(L("粘贴日志，或导入 .log、.txt 和 CMCLauncher 错误报告 ZIP。",
             "Paste a log or import a .log, .txt, or CMCLauncher report ZIP.")));
         Automation.SetName(log, L("日志预览", "Log preview"));
+        review.Children.Add(sourceInfo);
         review.Children.Add(log);
+        review.Children.Add(lengthInfo);
+        review.Children.Add(providerInfo);
+#if WINUI
+        log.TextChanged += (_, _) => UpdateLogInfo();
+#else
+        log.PropertyChanged += (_, change) =>
+        {
+            if (change.Property == TextBox.TextProperty)
+                UpdateLogInfo();
+        };
+#endif
         review.Children.Add(Note(L("发送前请检查预览并移除隐私信息。日志将发送到所配置的 AI 服务。",
             "Review the preview and remove private details before sending it to the configured AI provider.")));
 
@@ -218,12 +252,14 @@ internal class AnalysisPage : UserControl, IPluginPage
             SetVisible(copy, false);
         resultSection.Children.Add(SectionHeader(L("分析结果", "Analysis result"), copy));
         Automation.SetName(result, L("分析结果", "Analysis result"));
+        resultSection.Children.Add(resultHint);
         resultSection.Children.Add(result);
         SetVisible(resultSection, false);
         workspace.Children.Add(resultSection);
         panel.Children.Add(workspace);
         Content = panel;
         ShowSettings(false);
+        UpdateLogInfo();
     }
 
     private string L(string zh, string en) => chinese ? zh : en;
@@ -243,6 +279,44 @@ internal class AnalysisPage : UserControl, IPluginPage
         settingsButton.Content = visible ? L("返回分析", "Back to analysis") : L("设置", "Settings");
         SetVisible(settings, visible);
         SetVisible(workspace, !visible);
+        if (!visible)
+        {
+            var modelId = model.Text?.Trim();
+            providerInfo.Text = AnalysisClient.TryEndpoint(endpoint.Text ?? "", out var uri) && !string.IsNullOrEmpty(modelId)
+                ? L($"发送至 {uri!.Authority} · {modelId}", $"Send to {uri!.Authority} · {modelId}")
+                : L("请在右上角「设置」中配置 AI 服务。", "Configure an AI provider in Settings.");
+        }
+    }
+
+    private void SetLog(string text, string? name)
+    {
+        sourceName = name;
+        sourceText = text;
+        analyzedText = null;
+        SetVisible(resultSection, false);
+        result.Text = "";
+        log.Text = text;
+        UpdateLogInfo();
+    }
+
+    private void UpdateLogInfo()
+    {
+        var preview = log.Text ?? "";
+        var hasLog = !string.IsNullOrWhiteSpace(preview);
+        sourceInfo.Text = sourceName is { } name
+            ? preview == sourceText ? name : L($"{name}（已编辑）", $"{name} (edited)")
+            : L("手动输入", "Manual input");
+        SetVisible(sourceInfo, hasLog);
+        SetVisible(clearLog, hasLog);
+        clearLog.IsEnabled = operation is null && !leaving;
+        lengthInfo.Text = preview.Length > AnalysisClient.LogLimit
+            ? L($"{preview.Length:N0} 字符 · 发送前会截取末尾最多 {AnalysisClient.LogLimit:N0} 字符供确认",
+                $"{preview.Length:N0} characters · review the last {AnalysisClient.LogLimit:N0} characters before sending")
+            : L($"{preview.Length:N0} / {AnalysisClient.LogLimit:N0} 字符",
+                $"{preview.Length:N0} / {AnalysisClient.LogLimit:N0} characters");
+        SetVisible(lengthInfo, hasLog);
+        resultHint.Text = L("日志已编辑，此结果对应上一次发送的内容。", "The log changed. This result is for the last submission.");
+        SetVisible(resultHint, analyzedText is not null && preview != analyzedText);
     }
 
     private TextBlock Note(string text) =>
@@ -257,10 +331,10 @@ internal class AnalysisPage : UserControl, IPluginPage
         return field;
     }
 
-    private static Grid SectionHeader(string title, Button action) =>
+    private static Grid SectionHeader(string title, VisualElement action) =>
         SectionHeader(new TextBlock { Text = title }, action);
 
-    private static Grid SectionHeader(TextBlock title, Button action)
+    private static Grid SectionHeader(TextBlock title, VisualElement action)
     {
         var header = new Grid();
         header.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
@@ -311,7 +385,7 @@ internal class AnalysisPage : UserControl, IPluginPage
 
     public void LoadCrashLog(string text)
     {
-        log.Text = AnalysisClient.Prepare(text);
+        SetLog(AnalysisClient.Prepare(text), L("本次崩溃日志", "Current crash log"));
         Status("已载入本次崩溃日志，请检查后再发送。", "Crash log loaded. Review it before sending.");
     }
 
@@ -329,7 +403,7 @@ internal class AnalysisPage : UserControl, IPluginPage
                 Status("请选择 .log、.txt 或 .zip 文件。", "Choose a .log, .txt, or .zip file.");
                 return;
             }
-            log.Text = await AnalysisClient.ReadLogAsync(path, token);
+            SetLog(await AnalysisClient.ReadLogAsync(path, token), Path.GetFileName(path));
             Status("日志已载入，请检查预览。", "Log loaded. Review the preview.");
         }, "无法读取日志或错误报告。", "Could not read the log or error report.");
     }
@@ -395,8 +469,8 @@ internal class AnalysisPage : UserControl, IPluginPage
         if (!string.Equals(text, log.Text, StringComparison.Ordinal))
         {
             log.Text = text;
-            Status("已遮盖常见凭据，请检查预览，再点一次「发送并分析」。",
-                "Common credentials were masked. Review the preview and select Send and analyze again.");
+            Status("已更新发送预览，请检查后再点一次「发送并分析」。",
+                "The outgoing preview was updated. Review it, then select Send and analyze again.");
             return;
         }
 
@@ -408,6 +482,7 @@ internal class AnalysisPage : UserControl, IPluginPage
             Status("API 密钥包含无效字符。", "The API key contains invalid characters.");
             return;
         }
+        analyzedText = null;
         SetVisible(resultSection, false);
         result.Text = "";
         SetVisible(progress, true);
@@ -422,6 +497,8 @@ internal class AnalysisPage : UserControl, IPluginPage
                     chinese ? "Simplified Chinese" : "English", timeout.Token);
                 token.ThrowIfCancellationRequested();
                 result.Text = analysis;
+                analyzedText = text;
+                UpdateLogInfo();
                 SetVisible(resultSection, true);
             }
             catch (OperationCanceledException) when (!token.IsCancellationRequested && timeout.IsCancellationRequested)
@@ -452,6 +529,7 @@ internal class AnalysisPage : UserControl, IPluginPage
         analyze.IsEnabled = import.IsEnabled = saveSettings.IsEnabled = false;
         endpoint.IsEnabled = model.IsEnabled = key.IsEnabled = false;
         log.IsReadOnly = true;
+        clearLog.IsEnabled = false;
         SetVisible(cancel, true);
         try { await action(current.Token); }
         catch (OperationCanceledException) when (current.IsCancellationRequested)
@@ -481,6 +559,7 @@ internal class AnalysisPage : UserControl, IPluginPage
             analyze.IsEnabled = import.IsEnabled = saveSettings.IsEnabled = !leaving;
             endpoint.IsEnabled = model.IsEnabled = key.IsEnabled = !leaving;
             log.IsReadOnly = leaving;
+            clearLog.IsEnabled = !leaving;
             SetVisible(cancel, false);
         }
     }

@@ -1,3 +1,7 @@
+# 0.1.2
+
+- Show log origin, character count, and the destination before sending. Add a clear action and flag results for changed logs.
+
 # 0.1.1
 
 - Add a dedicated settings view from the top-right of the analysis page.
