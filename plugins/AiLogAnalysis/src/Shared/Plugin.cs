@@ -72,6 +72,8 @@ internal class AnalysisPage : UserControl, IPluginPage
     private readonly TextBlock pageTitle = new();
     private readonly Button settingsButton = new();
     private readonly Button saveSettings = new();
+    private readonly Button testConnection = new();
+    private readonly Button cancelSettings = new();
     private readonly StackPanel settings = new() { Spacing = 12 };
     private readonly StackPanel workspace = new() { Spacing = 18 };
     private bool settingsOpen;
@@ -186,7 +188,17 @@ internal class AnalysisPage : UserControl, IPluginPage
         saveSettings.Content = L("保存设置", "Save settings");
         saveSettings.HorizontalAlignment = HorizontalAlignment.Left;
         saveSettings.Click += async (_, _) => await SaveSettingsAsync(settingsPath);
-        settings.Children.Add(saveSettings);
+        testConnection.Content = L("测试连接", "Test connection");
+        testConnection.Click += async (_, _) => await TestConnectionAsync();
+        cancelSettings.Content = L("取消", "Cancel");
+        cancelSettings.Click += (_, _) => operation?.Cancel();
+        SetVisible(cancelSettings, false);
+        var settingsActions = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+        settingsActions.Children.Add(saveSettings);
+        settingsActions.Children.Add(testConnection);
+        settingsActions.Children.Add(cancelSettings);
+        settings.Children.Add(settingsActions);
+        settings.Children.Add(Note(L("测试会向所选模型发送一条固定消息。", "The test sends a fixed message to the selected model.")));
         settings.Children.Add(settingsStatus);
         SetVisible(settingsStatus, false);
         panel.Children.Add(settings);
@@ -454,6 +466,40 @@ internal class AnalysisPage : UserControl, IPluginPage
         finally { File.Delete(temporary); }
     }
 
+    private bool TryApiKey(out string apiKey)
+    {
+        apiKey = KeyText.Trim();
+        if (!apiKey.Any(char.IsControl))
+            return true;
+        ShowSettings(true);
+        FocusField(key);
+        Status("API 密钥包含无效字符。", "The API key contains invalid characters.");
+        return false;
+    }
+
+    private async Task TestConnectionAsync()
+    {
+        if (!TryProvider(out var uri, out var selectedModel) || !TryApiKey(out var apiKey))
+            return;
+
+        Status("正在测试连接…", "Testing connection…");
+        await RunAsync(async token =>
+        {
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
+            timeout.CancelAfter(TimeSpan.FromSeconds(20));
+            try
+            {
+                await AnalysisClient.TestConnectionAsync(uri!, selectedModel, apiKey, timeout.Token);
+                token.ThrowIfCancellationRequested();
+                Status("连接成功，模型已返回有效回复。", "Connection successful. The model returned a valid reply.");
+            }
+            catch (OperationCanceledException) when (!token.IsCancellationRequested && timeout.IsCancellationRequested)
+            {
+                Status("连接测试超时。", "Connection test timed out.");
+            }
+        }, "连接测试失败，请检查服务地址或响应格式。", "Connection test failed. Check the provider URL and response format.");
+    }
+
     private async Task AnalyzeAsync(string settingsPath)
     {
         if (!TryProvider(out var uri, out var selectedModel))
@@ -474,14 +520,8 @@ internal class AnalysisPage : UserControl, IPluginPage
             return;
         }
 
-        var apiKey = KeyText.Trim();
-        if (apiKey.Any(char.IsControl))
-        {
-            ShowSettings(true);
-            FocusField(key);
-            Status("API 密钥包含无效字符。", "The API key contains invalid characters.");
+        if (!TryApiKey(out var apiKey))
             return;
-        }
         analyzedText = null;
         SetVisible(resultSection, false);
         result.Text = "";
@@ -526,11 +566,12 @@ internal class AnalysisPage : UserControl, IPluginPage
             return;
         using var current = new CancellationTokenSource();
         operation = current;
-        analyze.IsEnabled = import.IsEnabled = saveSettings.IsEnabled = false;
+        analyze.IsEnabled = import.IsEnabled = saveSettings.IsEnabled = testConnection.IsEnabled = settingsButton.IsEnabled = false;
         endpoint.IsEnabled = model.IsEnabled = key.IsEnabled = false;
         log.IsReadOnly = true;
         clearLog.IsEnabled = false;
         SetVisible(cancel, true);
+        SetVisible(cancelSettings, true);
         try { await action(current.Token); }
         catch (OperationCanceledException) when (current.IsCancellationRequested)
         {
@@ -546,7 +587,16 @@ internal class AnalysisPage : UserControl, IPluginPage
                     "The provider denied access. Check the API key and model permissions.") + $" (HTTP {(int)code})");
             }
             else
-                SetStatus(L(errorZh, errorEn) + $" (HTTP {(int)code})");
+            {
+                var detail = code switch
+                {
+                    System.Net.HttpStatusCode.NotFound => L("服务地址或模型不存在。", "The endpoint or model was not found."),
+                    System.Net.HttpStatusCode.TooManyRequests => L("服务限流或配额不足，请检查用量后重试。",
+                        "The provider is rate-limiting requests or has insufficient quota. Check usage and retry."),
+                    _ => L(errorZh, errorEn),
+                };
+                SetStatus(detail + $" (HTTP {(int)code})");
+            }
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidDataException
             or HttpRequestException or JsonException or FormatException or ArgumentException or InvalidOperationException)
@@ -556,11 +606,12 @@ internal class AnalysisPage : UserControl, IPluginPage
         finally
         {
             operation = null;
-            analyze.IsEnabled = import.IsEnabled = saveSettings.IsEnabled = !leaving;
+            analyze.IsEnabled = import.IsEnabled = saveSettings.IsEnabled = testConnection.IsEnabled = settingsButton.IsEnabled = !leaving;
             endpoint.IsEnabled = model.IsEnabled = key.IsEnabled = !leaving;
             log.IsReadOnly = leaving;
             clearLog.IsEnabled = !leaving;
             SetVisible(cancel, false);
+            SetVisible(cancelSettings, false);
         }
     }
 

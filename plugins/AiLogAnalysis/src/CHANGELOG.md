@@ -1,3 +1,7 @@
+# 0.1.3
+
+- Test the configured AI endpoint and model from settings. Improve provider error messages.
+
 # 0.1.2
 
 - Show log origin, character count, and the destination before sending. Add a clear action and flag results for changed logs.

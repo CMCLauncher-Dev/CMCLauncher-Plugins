@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "ai-log-analysis",
   "name": "AI Log Analysis (Avalonia)",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "author": "CMCLauncher Dev",
   "description": "Diagnose Minecraft errors using a configurable AI provider.",
   "category": "utilities",
@@ -39,8 +39,8 @@
   "download": {
     "kind": "dll",
     "path": "AiLogAnalysis.Avalonia.dll",
-    "sha256": "58902ef0b010e4997def2cfb3290d04fd24d23a001a65a890e22a8b3606f2896",
-    "size": 46592
+    "sha256": "2eaba8298892213f4f7e14dca6915a98aa451446cc2c6a21013d81802de493cf",
+    "size": 51712
   },
   "localizations": {
     "zh-CN": {
