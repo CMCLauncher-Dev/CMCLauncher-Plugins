@@ -10,23 +10,65 @@ section,article{padding:20px;border:1px solid var(--line);border-radius:12px;mar
 section{background:var(--subtle)} input{width:100%;padding:12px;font:inherit}
 .warning{color:#c92532;font-weight:700}[lang=zh-CN]{line-height:1.6}
 @media(prefers-color-scheme:dark){.warning{color:#ed4953}}
+@media(max-width:520px){
+  nav{display:grid;grid-template-columns:1fr auto}
+  nav strong{grid-column:1}
+  #language{grid-column:2;grid-row:1;justify-self:end}
+}
 </style>
 <header><nav><strong><img src="../cmc-logo.png" width="32" height="32" alt="">CMCLauncher PE</strong>
-<a href="../">Desktop / 桌面版</a><a href="https://github.com/CMCLauncher-Dev/CMCLauncher-Plugins/blob/main/PE.md">Guide / 指南</a></nav></header>
+<a href="../" data-zh="桌面版">Desktop</a>
+<a href="https://github.com/CMCLauncher-Dev/CMCLauncher-Plugins/blob/main/PE.md" data-zh="指南">Guide</a>
+<button id="language" type="button" lang="zh-CN">中文</button>
+</nav></header>
 <main>
-<h1>Android plugins · 安卓插件</h1>
-<p class="warning">Even the official repository cannot guarantee plugin safety. Only run plugins you trust.<br>官方仓库也不保证插件安全，请仅运行可信的插件。</p>
+<h1 data-zh="安卓插件">Android plugins</h1>
+<p class="warning" data-zh="官方仓库也不保证插件安全，请仅运行可信的插件。">Even the official repository cannot guarantee plugin safety. Only run plugins you trust.</p>
 <section>
-<label for="source">Plugin store URL / 插件源地址</label>
+<label for="source" data-zh="插件源地址">Plugin store URL</label>
 <input id="source" readonly value="https://plugin.cmclauncher.org/pe" onclick="this.select()">
-<p>Paste this URL into the PE plugin store settings and refresh the list.<br>在 PE 的插件商店中填写此地址，然后刷新列表。</p>
+<p data-zh="在 PE 的插件商店中填写此地址，然后刷新列表。">Paste this URL into the PE plugin store settings and refresh the list.</p>
 </section>
-<div id="list" aria-live="polite">Loading… / 正在加载…</div>
+<div id="list" aria-live="polite">Loading…</div>
 </main>
 <script>
 const list = document.querySelector("#list");
-fetch("./api/plugins/", {cache:"no-cache"}).then(r => r.json()).then(({plugins}) => {
-  list.textContent = plugins.length ? "" : "No Android plugins published yet. / 暂无已发布的安卓插件。";
+const language = document.querySelector("#language");
+let chinese = false;
+try { chinese = localStorage.getItem("cmc-language") === "zh"; } catch {}
+
+function translate() {
+  document.documentElement.lang = chinese ? "zh-CN" : "en";
+  language.lang = chinese ? "en" : "zh-CN";
+  language.textContent = chinese ? "English" : "中文";
+  for (const el of document.querySelectorAll("[data-zh]")) {
+    el.dataset.en ??= el.textContent;
+    el.textContent = chinese ? el.dataset.zh : el.dataset.en;
+  }
+}
+
+language.onclick = () => {
+  chinese = !chinese;
+  try { localStorage.setItem("cmc-language", chinese ? "zh" : "en"); } catch {}
+  translate();
+};
+
+function statusMessage(en, zh) {
+  const message = document.createElement("p");
+  message.textContent = en;
+  message.dataset.zh = zh;
+  list.replaceChildren(message);
+  translate();
+}
+
+statusMessage("Loading…", "正在加载…");
+fetch("./api/plugins/", {cache:"no-cache"}).then(r => {
+  if (!r.ok) throw Error(r.status);
+  return r.json();
+}).then(({plugins}) => {
+  if (!Array.isArray(plugins)) throw Error("Invalid catalog");
+  if (!plugins.length) return statusMessage("No Android plugins published yet.", "暂无已发布的安卓插件。");
+  list.replaceChildren();
   for (const p of plugins) {
     const card = document.createElement("article");
     const name = document.createElement("strong");
@@ -36,10 +78,13 @@ fetch("./api/plugins/", {cache:"no-cache"}).then(r => r.json()).then(({plugins})
     const link = document.createElement("a");
     link.href = "./api/plugins/" + encodeURIComponent(p.slug) + "/download";
     link.download = p.slug + ".zip";
-    link.textContent = "Download ZIP / 下载 (" + Math.ceil(p.file_size / 1024) + " KiB)";
+    const size = " (" + Math.ceil(p.file_size / 1024) + " KiB)";
+    link.textContent = "Download ZIP" + size;
+    link.dataset.zh = "下载 ZIP" + size;
     card.append(name, summary, link);
     list.append(card);
   }
-}).catch(() => {list.textContent = "Catalog unavailable. / 无法读取插件列表。";});
+  translate();
+}).catch(() => statusMessage("Catalog unavailable.", "无法读取插件列表。"));
 </script>
 </html>
