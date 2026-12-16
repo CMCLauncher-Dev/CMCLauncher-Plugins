@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
@@ -10,84 +10,88 @@
   </head>
   <body>
     <header>
-      <nav aria-label="主导航">
+      <nav aria-label="Navigation" data-zh-aria-label="主导航">
         <strong><img src="cmc-logo.png" alt="" width="32" height="32" />CMCLauncher</strong>
-        <a href="https://github.com/CMCLauncher-Dev/CMCLauncher-Plugins/wiki/Developer-Wiki">开发者 Wiki</a>
-        <a href="https://github.com/CMCLauncher-Dev/CMCLauncher-Plugins/blob/main/docs/guide.zh.md"
-          >开发指南</a
+        <a href="https://github.com/CMCLauncher-Dev/CMCLauncher-Plugins/wiki/Developer-Wiki"><span data-zh="开发者 Wiki">Developer Wiki</span></a>
+        <a href="https://github.com/CMCLauncher-Dev/CMCLauncher-Plugins/blob/main/docs/guide.en.md"
+          ><span data-zh="开发指南">Guide</span></a
         >
         <a href="https://github.com/CMCLauncher-Dev/CMCLauncher-Plugins"
           >GitHub<svg class="icon" aria-hidden="true"><use href="#external" /></svg
         ></a>
-        <button id="theme" aria-label="切换主题"></button>
+        <button id="language" lang="zh-CN">中文</button>
+        <button id="theme" aria-label="Toggle theme" data-zh-aria-label="切换主题"></button>
       </nav>
     </header>
     <main>
-      <h1 lang="en">CMCLauncher Plugin Marketplace</h1>
-      <p>按界面框架和操作系统选择插件，查看详情并下载。</p>
-      <p role="note">即使是官方插件仓库中的插件，CMCLauncher 也不保证其安全性。“官方插件”和“已认证开发者”两种标识仅说明来源。插件拥有与启动器相同的权限。</p>
-      <p><a href="https://github.com/CMCLauncher-Dev/CMCLauncher-Plugins/issues/new/choose">提交申诉或申请恢复上架（GitHub Issues）</a></p>
+      <h1><span data-zh="CMCLauncher 插件市场">CMCLauncher Plugin Marketplace</span></h1>
+      <p><span data-zh="按界面框架和操作系统选择插件，查看详情并安装。">Choose a plugin for your UI framework and operating system to view details and install it.</span></p>
+      <p class="safety" role="note"><span data-zh="官方仓库也不保证插件安全，请仅运行可信的插件。">Even the official repository cannot guarantee plugin safety. Only run plugins you trust.</span></p>
+      <p><span data-zh="“官方插件”和“已认证开发者”仅标明来源。插件拥有与启动器相同的权限。">Official Plugin and Verified Publisher badges identify the source only. Plugins run with the same permissions as the launcher.</span></p>
+      <p><a href="https://github.com/CMCLauncher-Dev/CMCLauncher-Plugins/issues/new/choose"><span data-zh="提交申诉或申请恢复上架（GitHub Issues）">Appeal a decision or request reinstatement on GitHub</span></a></p>
       <details class="policy">
-        <summary>CMCLauncher-Dev 插件下架原则</summary>
-        <p>所有插件均适用，包括官方插件和已认证开发者的插件。出现以下任一情形时，CMCLauncher-Dev 可下架相关插件或版本。</p>
+        <summary><span data-zh="CMCLauncher-Dev 插件下架原则">CMCLauncher-Dev delisting policy</span></summary>
+        <p><span data-zh="所有插件均适用，包括官方插件和已认证开发者的插件。出现以下任一情形时，CMCLauncher-Dev 可下架相关插件或版本。">These rules apply to all plugins, including official plugins and those from verified publishers. CMCLauncher-Dev may delist a plugin or release for any of the following reasons.</span></p>
         <ol>
-          <li><strong>恶意内容</strong>。窃取账号凭据、植入恶意程序、破坏用户文件，或在用户不知情时执行危害设备或数据的操作。</li>
-          <li><strong>恶意推广内容</strong>。强制弹出广告、劫持链接、伪装成系统提示诱导下载，或未经同意捆绑安装、推广其他产品。</li>
-          <li><strong>违法犯罪</strong>。插件包含违反适用法律法规的内容，或用于实施、教唆、协助诈骗等违法犯罪活动。</li>
-          <li><strong>不正确导向/价值观</strong>。鼓吹仇恨、歧视或欺凌，煽动暴力，或诱导未成年人参与危险行为。判断时会结合内容语境和插件实际用途。</li>
-          <li><strong>过度访问</strong>。超出实现所声明功能的必要范围，索取权限或读取、收集、修改、上传用户数据。例如，皮肤预览插件扫描浏览器凭据，或未经用户同意上传完整游戏日志。</li>
+          <li><strong><span data-zh="恶意内容">Malicious content</span></strong><span data-zh="。窃取账号凭据、植入恶意程序、破坏用户文件，或在用户不知情时执行危害设备或数据的操作。">. Stealing credentials, installing malware, damaging files or secretly harming devices or data.</span></li>
+          <li><strong><span data-zh="恶意推广内容">Abusive promotion</span></strong><span data-zh="。强制弹出广告、劫持链接、伪装成系统提示诱导下载，或未经同意捆绑安装、推广其他产品。">. Forced ads, hijacked links, deceptive download prompts or unwanted bundled software.</span></li>
+          <li><strong><span data-zh="违法犯罪">Illegal activity</span></strong><span data-zh="。插件包含违反适用法律法规的内容，或用于实施、教唆、协助诈骗等违法犯罪活动。">. Content that violates applicable law or facilitates crimes such as fraud.</span></li>
+          <li><strong><span data-zh="不正确导向/价值观">Harmful messaging or values</span></strong><span data-zh="。鼓吹仇恨、歧视或欺凌，煽动暴力，或诱导未成年人参与危险行为。判断时会结合内容语境和插件实际用途。">. Promoting hatred, discrimination or bullying, inciting violence or encouraging minors to engage in dangerous behavior. Context and actual use matter.</span></li>
+          <li><strong><span data-zh="过度访问">Excessive access</span></strong><span data-zh="。超出实现所声明功能的必要范围，索取权限或读取、收集、修改、上传用户数据。例如，皮肤预览插件扫描浏览器凭据，或未经用户同意上传完整游戏日志。">. Requesting permissions or accessing, changing or sharing data beyond the needs of the stated features. Examples include scanning browser credentials in a skin preview tool or uploading complete logs without consent.</span></li>
         </ol>
-        <p>取消认证只移除标识。下架会停止市场分发，不会自动禁用或删除已安装的插件。</p>
-        <a href="https://github.com/CMCLauncher-Dev/CMCLauncher-Plugins/wiki/Incident-and-Delisting">查看处置与恢复流程</a> · <a href="mailto:support@acmcdev.top">举报插件</a>
+        <p><span data-zh="取消认证只移除标识。下架会停止市场分发，不会自动禁用或删除已安装的插件。">Withdrawing certification removes the badge only. Delisting stops distribution through the marketplace without disabling or deleting installed copies.</span></p>
+        <a href="https://github.com/CMCLauncher-Dev/CMCLauncher-Plugins/wiki/Incident-and-Delisting-EN"><span data-zh="查看处置与恢复流程">Review and reinstatement process</span></a> · <a href="mailto:support@acmcdev.top"><span data-zh="举报插件">Report a plugin</span></a>
       </details>
       <div class="toolbar">
-        <div id="tabs" role="group" aria-label="界面框架">
-          <button aria-pressed="true" value="">全部</button>
+        <div id="tabs" role="group" aria-label="UI framework" data-zh-aria-label="界面框架">
+          <button aria-pressed="true" value=""><span data-zh="全部">All</span></button>
           <button aria-pressed="false" value="avalonia">Avalonia</button>
           <button aria-pressed="false" value="winui">WinUI</button>
         </div>
         <label>
           <svg class="icon" aria-hidden="true"><use href="#search" /></svg>
-          <input type="search" placeholder="搜索名称、描述或 ID" aria-label="搜索插件" />
+          <input type="search" placeholder="Search by name, description or ID" data-zh-placeholder="搜索名称、描述或 ID" aria-label="Search plugins" data-zh-aria-label="搜索插件" />
         </label>
-        <button id="refresh" title="刷新插件目录" aria-label="刷新插件目录">
+        <button id="refresh" title="Refresh catalog" data-zh-title="刷新插件目录" aria-label="Refresh catalog" data-zh-aria-label="刷新插件目录">
           <svg class="icon" aria-hidden="true"><use href="#reload" /></svg>
         </button>
       </div>
       <div role="status" id="status"></div>
-      <table aria-label="插件目录" hidden>
+      <table aria-label="Plugin catalog" data-zh-aria-label="插件目录" hidden>
         <thead>
           <tr>
-            <th>插件</th>
-            <th>界面框架</th>
-            <th>操作系统</th>
-            <th>版本</th>
+            <th><span data-zh="插件">Plugin</span></th>
+            <th><span data-zh="界面框架">UI framework</span></th>
+            <th><span data-zh="操作系统">Operating system</span></th>
+            <th><span data-zh="版本">Version</span></th>
           </tr>
         </thead>
         <tbody></tbody>
       </table>
-      <button id="reset" hidden>清除筛选条件</button>
+      <button id="reset" hidden><span data-zh="清除筛选条件">Clear filters</span></button>
       <footer><span id="count" role="status"></span><a id="commit"></a></footer>
-      <noscript>请启用 JavaScript 以读取 GitHub 插件目录。</noscript>
+      <noscript>Enable JavaScript to load the GitHub catalog.</noscript>
     </main>
     <dialog aria-labelledby="title" aria-describedby="desc">
       <form method="dialog">
-        <button aria-label="关闭" autofocus>
+        <button aria-label="Close" data-zh-aria-label="关闭" autofocus>
           <svg class="icon" aria-hidden="true"><use href="#close" /></svg>
         </button>
       </form>
       <h2 id="title"></h2>
       <p id="desc"></p>
       <dl></dl>
+      <p class="safety"><span data-zh="官方仓库也不保证插件安全，请仅运行可信的插件。">Even the official repository cannot guarantee plugin safety. Only run plugins you trust.</span></p>
       <p id="notice" role="status"></p>
       <div class="actions">
         <a id="source"
-          >查看源码<svg class="icon" aria-hidden="true"><use href="#external" /></svg
+          ><span data-zh="查看源码">Source</span><svg class="icon" aria-hidden="true"><use href="#external" /></svg
         ></a>
         <button id="download">
-          <svg class="icon" aria-hidden="true"><use href="#save" /></svg>下载 DLL
-        </button>
+          <svg class="icon" aria-hidden="true"><use href="#save" /></svg><span data-zh="下载 DLL">Download DLL</span></button>
+        <a id="install"><span data-zh="在启动器中安装">Install in launcher</span></a>
       </div>
+      <p id="hint"><span data-zh="如无响应，请安装或更新 CMCLauncher 并先启动一次，再允许浏览器打开启动器。">Nothing happened? Install or update CMCLauncher, start it once, then allow your browser to open the launcher.</span></p>
     </dialog>
     <svg width="0" height="0" aria-hidden="true" style="position: absolute">
       <symbol id="external" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11" /></symbol>

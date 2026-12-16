@@ -1,4 +1,31 @@
 const $ = (selector) => document.querySelector(selector);
+let chinese = false;
+try { chinese = localStorage.getItem("cmc-language") === "zh"; } catch {}
+const t = (en, zh) => chinese ? zh : en;
+
+function translate() {
+  document.documentElement.lang = t("en", "zh-CN");
+
+  const button = $("#language");
+  button.textContent = t("中文", "English");
+  button.lang = t("zh-CN", "en");
+  for (const attr of ["text", "aria-label", "placeholder", "title"]) {
+    const key = attr === "text" ? "data-zh" : "data-zh-" + attr;
+    for (const el of document.querySelectorAll("[" + key + "]")) {
+      const original = key.replace("data-zh", "data-en");
+      if (!el.hasAttribute(original))
+        el.setAttribute(original, attr === "text" ? el.textContent : el.getAttribute(attr));
+      const value = el.getAttribute(t(original, key));
+      if (attr === "text") el.textContent = value;
+      else el.setAttribute(attr, value);
+    }
+  }
+  document.title = $("h1").textContent;
+  const guide = $('nav a[href*="guide."]');
+  guide.href = guide.href.replace(/guide\.(en|zh)\.md/, t("guide.en.md", "guide.zh.md"));
+  $(".policy a").href = github + "/wiki/Incident-and-Delisting" + t("-EN", "");
+}
+
 const repo = "CMCLauncher-Dev/CMCLauncher-Plugins";
 const raw = "https://raw.githubusercontent.com/" + repo + "/";
 let plugins = [],
@@ -45,7 +72,7 @@ function applyTheme() {
   const dark = preference ? preference === "dark" : systemTheme.matches;
   document.documentElement.dataset.theme = dark ? "dark" : "light";
   const toggle = $("#theme");
-  toggle.title = dark ? "切换到浅色模式" : "切换到深色模式";
+  toggle.title = dark ? t("Switch to light mode", "切换到浅色模式") : t("Switch to dark mode", "切换到深色模式");
   toggle.setAttribute("aria-label", toggle.title);
   toggle.replaceChildren(icon(dark ? "sun" : "moon"));
 }
@@ -57,7 +84,6 @@ $("#theme").onclick = () => {
   applyTheme();
 };
 systemTheme.addEventListener("change", applyTheme);
-applyTheme();
 
 const names = {
   winui: "WinUI",
@@ -87,8 +113,8 @@ async function getPlugin(p, base) {
     ...p,
     info,
     url,
-    title: zh?.name || p.name,
-    summary: zh?.description || p.description,
+    get title() { return (chinese && zh?.name) || p.name; },
+    get summary() { return (chinese && zh?.description) || p.description; },
     frameworks: entries.map((e) => e.uiFramework.toLowerCase()),
     platforms: [...new Set(entries.flatMap((e) => e.platforms))],
   };
@@ -96,7 +122,7 @@ async function getPlugin(p, base) {
 
 async function load() {
   $("#refresh").disabled = true;
-  $("#status").textContent = "正在读取 GitHub 插件目录…";
+  $("#status").textContent = t("Loading plugins from GitHub…", "正在读取 GitHub 插件目录…");
   $("table").hidden = $("#reset").hidden = $("footer").hidden = true;
   plugins = null;
   try {
@@ -113,7 +139,7 @@ async function load() {
     $("#commit").href = github + (revision === "main" ? "/tree/main" : "/commit/" + revision);
     $("#commit").textContent = "GitHub · " + revision.slice(0, 7);
   } catch {
-    $("#status").textContent = "无法读取 GitHub 插件目录。请检查网络后刷新。";
+    $("#status").textContent = t("Could not load the GitHub catalog. Check your connection and refresh.", "无法读取 GitHub 插件目录。请检查网络后刷新。");
   } finally {
     $("#refresh").disabled = false;
     render();
@@ -126,7 +152,7 @@ function pluginRow(p) {
   const plugin = element("div", "", "plugin");
   const name = p.title.replace(/\s*[(（](Avalonia|WinUI)[)）]$/i, "");
   const button = element("button", name);
-  button.setAttribute("aria-label", p.title + "，查看详情");
+  button.setAttribute("aria-label", p.title + t(", view details", "，查看详情"));
   button.setAttribute("aria-haspopup", "dialog");
   button.onclick = () => details(p);
   row.onclick = (event) => {
@@ -143,8 +169,8 @@ function pluginRow(p) {
   version.append(value);
   row.append(
     cell,
-    element("td", p.frameworks.map(displayName).join(" / ") || "未知"),
-    element("td", p.platforms.map(displayName).join("、") || "未知"),
+    element("td", p.frameworks.map(displayName).join(" / ") || t("Unknown", "未知")),
+    element("td", p.platforms.map(displayName).join(t(", ", "、")) || t("Unknown", "未知")),
     version,
   );
   return row;
@@ -161,6 +187,8 @@ function render() {
       p.name,
       p.description,
       p.info?.author,
+      p.localizations?.["zh-CN"]?.name,
+      p.localizations?.["zh-CN"]?.description,
       ...p.frameworks,
       ...p.platforms,
     ];
@@ -170,15 +198,15 @@ function render() {
     );
   });
   const warnings = [];
-  if (revision === "main") warnings.push("无法确认 GitHub 提交版本，暂时只能浏览。");
-  if (plugins.some((p) => !p.info)) warnings.push("部分插件的兼容信息不可用，请刷新重试。");
-  if (!list.length) warnings.push(plugins.length ? "没有符合条件的插件。" : "目录中暂无插件。");
+  if (revision === "main") warnings.push(t("Could not verify the GitHub revision. Browsing only.", "无法确认 GitHub 提交版本，暂时只能浏览。"));
+  if (plugins.some((p) => !p.info)) warnings.push(t("Some compatibility details are unavailable. Refresh to retry.", "部分插件的兼容信息不可用，请刷新重试。"));
+  if (!list.length) warnings.push(plugins.length ? t("No matching plugins.", "没有符合条件的插件。") : t("No plugins available.", "目录中暂无插件。"));
   $("#status").textContent = warnings.join(" ");
   $("table").hidden = !list.length;
   $("tbody").replaceChildren(...list.map(pluginRow));
   $("#reset").hidden = list.length > 0 || !(framework || query);
   $("footer").hidden = false;
-  $("#count").textContent = list.length + " 个插件";
+  $("#count").textContent = list.length + t(list.length === 1 ? " plugin" : " plugins", " 个插件");
 }
 
 $("#reset").onclick = () => {
@@ -198,33 +226,38 @@ function details(p) {
     const entries = info.entryPoints.map((e) =>
       [
         displayName(e.uiFramework),
-        e.platforms.map(displayName).join("、"),
+        e.platforms.map(displayName).join(t(", ", "、")),
         e.architectures.join(" / "),
       ].join(" · "),
     );
     for (const [key, value] of Object.entries({
-      版本: p.version,
-      作者: info.author,
-      运行环境: entries.join("；"),
-      启动器要求: "≥ " + info.minLauncherVersion,
-      "插件 API": info.apiVersion,
-      许可证: info.license,
+      [t("Version", "版本")]: p.version,
+      [t("Author", "作者")]: info.author,
+      [t("Platform", "运行环境")]: entries.join(t("; ", "；")),
+      [t("Launcher", "启动器要求")]: "≥ " + info.minLauncherVersion,
+      [t("Plugin API", "插件 API")]: info.apiVersion,
+      [t("License", "许可证")]: info.license,
       "SHA-256": info.download?.sha256,
     })) {
       $("dl").append(element("dt", key), element("dd", value || "—"));
     }
   }
   btn.disabled = info?.download?.kind !== "dll" || revision === "main";
+  const install = $("#install");
+  install.hidden = btn.disabled || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(p.id) || p.id.length > 200;
+  install.removeAttribute("href");
+  if (!install.hidden) install.href = "cmclauncher://plugin/install/" + p.id;
+  $("#hint").hidden = install.hidden;
   const notice = element(
     "span",
     btn.disabled
-      ? "无法确认插件版本，请刷新后重试。"
-      : "保存前会校验文件大小和 SHA-256。官方仓库也不保证插件安全，请仅运行可信的插件。",
+      ? t("Could not verify this version. Refresh to retry.", "无法确认插件版本，请刷新后重试。")
+      : t("File size and SHA-256 are checked before saving.", "保存前会校验文件大小和 SHA-256。"),
   );
   $("#notice").replaceChildren(notice);
   btn.onclick = async () => {
     btn.disabled = true;
-    notice.textContent = "正在下载并校验…";
+    notice.textContent = t("Downloading and verifying…", "正在下载并校验…");
     try {
       const file = info.download;
       const data = await (await read(new URL(path(file.path), p.url))).arrayBuffer();
@@ -236,9 +269,9 @@ function details(p) {
       link.download = file.path.split("/").pop();
       link.click();
       setTimeout(() => URL.revokeObjectURL(link.href), 60000);
-      notice.textContent = "校验通过，已提交给浏览器保存。";
+      notice.textContent = t("Verified. Your browser will save the file.", "校验通过，已提交给浏览器保存。");
     } catch {
-      notice.textContent = "下载或校验失败，未保存文件。请刷新后重试。";
+      notice.textContent = t("Download or verification failed. No file was saved. Refresh and try again.", "下载或校验失败，未保存文件。请刷新后重试。");
     } finally {
       if (notice.isConnected) btn.disabled = false;
     }
@@ -246,11 +279,24 @@ function details(p) {
   $("dialog").showModal();
 }
 $("#tabs").onclick = (e) => {
-  if (!e.target.matches("button")) return;
-  framework = e.target.value;
-  for (const tab of $("#tabs").children) tab.setAttribute("aria-pressed", tab === e.target);
+  const selected = e.target.closest("button");
+  if (!selected) return;
+  framework = selected.value;
+  for (const tab of $("#tabs").children) tab.setAttribute("aria-pressed", tab === selected);
   render();
 };
 $("input").oninput = render;
+$("#language").onclick = () => {
+  chinese = !chinese;
+  try { localStorage.setItem("cmc-language", t("en", "zh")); } catch {}
+  translate();
+  applyTheme();
+  if (plugins) render();
+  else $("#status").textContent = $("#refresh").disabled
+    ? t("Loading plugins from GitHub…", "正在读取 GitHub 插件目录…")
+    : t("Could not load the GitHub catalog. Check your connection and refresh.", "无法读取 GitHub 插件目录。请检查网络后刷新。");
+};
+translate();
+applyTheme();
 $("#refresh").onclick = load;
 load();

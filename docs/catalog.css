@@ -297,7 +297,7 @@ h2 {
 }
 dl {
   display: grid;
-  grid-template-columns: 6em 1fr;
+  grid-template-columns: 7em minmax(0, 1fr);
   gap: 12px;
   font-size: 0.875rem;
   margin: 22px 0;
@@ -319,13 +319,14 @@ dd:last-child {
   border-top: 1px solid var(--line);
   padding: 16px 0;
 }
-#download {
+#install {
+  border-radius: var(--radius);
   background: var(--accent);
   color: var(--on-accent);
   padding: 0 16px;
   font-weight: 600;
 }
-#download:hover {
+#install:hover {
   text-decoration: underline;
 }
 @media (max-width: 960px) {
@@ -476,4 +477,39 @@ main > p[role="note"] {
 }
 .policy a {
   display: inline;
+}
+
+.safety {
+  font-weight: 700;
+  color: #b42328;
+  margin-bottom: 6px;
+}
+:root[data-theme="dark"] .safety {
+  color: #ff9090;
+}
+#hint {
+  font-size: var(--small);
+  line-height: 1.55;
+  margin-top: 14px;
+}
+#language {
+  font-size: 0.875rem;
+  padding-inline: 6px;
+  border: 1px solid var(--line);
+}
+nav, .actions {
+  flex-wrap: wrap;
+}
+#download {
+  padding-inline: 8px;
+  border: 1px solid var(--line);
+}
+@media (max-width: 520px) {
+  #install {
+    flex-basis: 100%;
+  }
+  nav {
+    justify-content: space-between;
+    gap: 6px;
+  }
 }
