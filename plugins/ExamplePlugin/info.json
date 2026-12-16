@@ -3,7 +3,7 @@
   "id": "example-plugin",
   "name": "Example Plugin",
   "version": "0.1.0-alpha.1",
-  "author": "CMCLauncher Dev",
+  "author": "CMCLauncher-Dev",
   "description": "Embedded plugin development preview",
   "category": "utilities",
   "apiVersion": "0.1",

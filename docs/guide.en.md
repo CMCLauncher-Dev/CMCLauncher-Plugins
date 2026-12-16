@@ -1,6 +1,6 @@
 # Distribute plugins from Git
 
-To apply for **Verified Publisher** status, you must email [support@acmcdev.top](mailto:support@acmcdev.top). See the [Developer Wiki in Chinese](Developer-Wiki.zh.md) for the application template and signing instructions.
+[Developer Wiki](Developer-Wiki.zh.md) · Official plugins require the exact author CMCLauncher-Dev and a matching SHA-512 for the entry DLL. All others are community plugins.
 
 Each `plugins/<name>/` directory contains one entry DLL and `info.json` beside `src/`. The source tree holds projects, the source manifest, icon, license and changelog. The publishing build compiles plugin-owned Core into the entry DLL. The host supplies its own Plugin API and UI assemblies.
 

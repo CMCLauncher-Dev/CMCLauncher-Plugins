@@ -92,24 +92,6 @@
           "size": {
             "type": "integer",
             "minimum": 1
-          },
-          "signature": {
-            "type": "object",
-            "properties": {
-              "url": {
-                "type": "string",
-                "format": "https"
-              },
-              "keyId": {
-                "type": "string",
-                "minLength": 1
-              }
-            },
-            "required": [
-              "url",
-              "keyId"
-            ],
-            "additionalProperties": false
           }
         },
         "required": [
