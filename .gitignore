@@ -6,3 +6,8 @@ __pycache__/
 *.zip
 *.dll
 !/plugins/*/*.dll
+
+*.pem
+*.key
+*.pfx
+*.p12
