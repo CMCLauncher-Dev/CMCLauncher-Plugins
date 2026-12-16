@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CMCLauncher PE · Android</title>
+<link rel="stylesheet" href="../catalog.css?v=sha512-1">
+<style>
+main{max-width:760px;margin:4rem auto;padding:0 20px}
+section,article{padding:20px;border:1px solid var(--line);border-radius:12px;margin:18px 0}
+section{background:var(--subtle)} input{width:100%;padding:12px;font:inherit}
+.warning{color:#c92532;font-weight:700}[lang=zh-CN]{line-height:1.6}
+@media(prefers-color-scheme:dark){.warning{color:#ed4953}}
+</style>
+<header><nav><strong><img src="../cmc-logo.png" width="32" height="32" alt="">CMCLauncher PE</strong>
+<a href="../">Desktop / 桌面版</a><a href="https://github.com/CMCLauncher-Dev/CMCLauncher-Plugins/blob/main/PE.md">Guide / 指南</a></nav></header>
+<main>
+<h1>Android plugins · 安卓插件</h1>
+<p class="warning">Even the official repository cannot guarantee plugin safety. Only run plugins you trust.<br>官方仓库也不保证插件安全，请仅运行可信的插件。</p>
+<section>
+<label for="source">Plugin store URL / 插件源地址</label>
+<input id="source" readonly value="https://plugin.cmclauncher.org/pe" onclick="this.select()">
+<p>Paste this URL into the PE plugin store settings and refresh the list.<br>在 PE 的插件商店中填写此地址，然后刷新列表。</p>
+</section>
+<div id="list" aria-live="polite">Loading… / 正在加载…</div>
+</main>
+<script>
+const list = document.querySelector("#list");
+fetch("./api/plugins/", {cache:"no-cache"}).then(r => r.json()).then(({plugins}) => {
+  list.textContent = plugins.length ? "" : "No Android plugins published yet. / 暂无已发布的安卓插件。";
+  for (const p of plugins) {
+    const card = document.createElement("article");
+    const name = document.createElement("strong");
+    name.textContent = p.name + " · " + p.version_name + " · " + p.author;
+    const summary = document.createElement("p");
+    summary.textContent = p.summary;
+    const link = document.createElement("a");
+    link.href = "./api/plugins/" + encodeURIComponent(p.slug) + "/download";
+    link.download = p.slug + ".zip";
+    link.textContent = "Download ZIP / 下载 (" + Math.ceil(p.file_size / 1024) + " KiB)";
+    card.append(name, summary, link);
+    list.append(card);
+  }
+}).catch(() => {list.textContent = "Catalog unavailable. / 无法读取插件列表。";});
+</script>
+</html>

@@ -4,3 +4,5 @@
 *.py text eol=lf
 *.json text eol=lf
 *.dll binary
+docs/**/api/plugins/*/download binary
+docs/**/api/plugins/index.html text eol=lf
