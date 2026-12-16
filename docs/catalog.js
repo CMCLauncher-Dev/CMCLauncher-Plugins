@@ -219,7 +219,7 @@ function details(p) {
     "span",
     btn.disabled
       ? "无法确认插件版本，请刷新后重试。"
-      : "保存前会校验文件大小和 SHA-256。请仅运行可信来源的插件。",
+      : "保存前会校验文件大小和 SHA-256。官方仓库也不保证插件安全，请仅运行可信的插件。",
   );
   $("#notice").replaceChildren(notice);
   btn.onclick = async () => {

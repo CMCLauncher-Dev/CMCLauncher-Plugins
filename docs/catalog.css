@@ -452,3 +452,28 @@ dd:last-child {
     padding-inline: 10px;
   }
 }
+
+.policy {
+  margin-block: 12px;
+  line-height: 1.7;
+}
+.policy summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.policy li {
+  margin-block: 6px;
+}
+.policy li strong {
+  display: inline;
+  font-size: inherit;
+  letter-spacing: normal;
+  margin: 0;
+}
+main > p[role="note"] {
+  margin-top: 12px;
+  line-height: 1.6;
+}
+.policy a {
+  display: inline;
+}
