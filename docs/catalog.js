@@ -100,7 +100,26 @@ const illustrations = {
   "nbt-editor": "tree",
 };
 
-async function getPlugin(p, base) {
+function validId(id) {
+  return typeof id === "string" && id.length <= 200 && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id);
+}
+
+async function isOfficial(info, url, hashes) {
+  if (info?.author !== "CMCLauncher-Dev" || !validId(info.id)) return false;
+  const expected = hashes?.[info.id];
+  const file = info.download;
+  if (typeof expected !== "string" || !/^[a-f0-9]{128}$/i.test(expected) ||
+      file?.kind !== "dll" || !/^[a-z0-9_.-]+\.dll$/i.test(file.path) ||
+      file.path !== info.entryPoints[0]?.assembly) return false;
+  const data = await (await read(new URL(path(file.path), url))).arrayBuffer();
+  if (data.byteLength !== file.size) return false;
+  const hash = new Uint8Array(await crypto.subtle.digest("SHA-512", data));
+  return Array.from(hash, b => b.toString(16).padStart(2, "0")).join("") === expected.toLowerCase();
+}
+
+const label = p => p.official ? t("Official Plugin", "官方插件") : t("Community Plugin", "社区插件");
+
+async function getPlugin(p, base, hashes) {
   const url = base + path(p.metadata);
   const meta = await json(url).catch(() => null);
   const info =
@@ -111,6 +130,7 @@ async function getPlugin(p, base) {
   const entries = info?.entryPoints || [];
   return {
     ...p,
+    official: await isOfficial(info, url, hashes).catch(() => false),
     info,
     url,
     get title() { return (chinese && zh?.name) || p.name; },
@@ -132,8 +152,9 @@ async function load() {
     revision = /^[a-f0-9]{40}$/.test(commit?.sha) ? commit.sha : "main";
     const base = raw + revision + "/plugins/";
     const index = await json(base + "index.json");
+    const hashes = revision === "main" ? null : await json(base + "official-sha512.json").catch(() => null);
     const records = await Promise.all(
-      index.plugins.filter((p) => !p.delisted).map((p) => getPlugin(p, base)),
+      index.plugins.filter((p) => !p.delisted).map((p) => getPlugin(p, base, hashes)),
     );
     plugins = records.filter((p) => !p.info?.delisted);
     $("#commit").href = github + (revision === "main" ? "/tree/main" : "/commit/" + revision);
@@ -161,7 +182,7 @@ function pluginRow(p) {
     button.click();
   };
   const kind = illustrations[p.id.replace(/-winui$/, "")] || "package";
-  plugin.append(icon(kind), button, element("p", p.summary));
+  plugin.append(icon(kind), button, element("p", label(p) + " · " + p.summary));
   cell.append(plugin);
   const version = element("td");
   const value = element("div", p.version, "version");
@@ -232,6 +253,7 @@ function details(p) {
     );
     for (const [key, value] of Object.entries({
       [t("Version", "版本")]: p.version,
+      [t("Source", "来源")]: label(p),
       [t("Author", "作者")]: info.author,
       [t("Platform", "运行环境")]: entries.join(t("; ", "；")),
       [t("Launcher", "启动器要求")]: "≥ " + info.minLauncherVersion,
@@ -244,7 +266,7 @@ function details(p) {
   }
   btn.disabled = info?.download?.kind !== "dll" || revision === "main";
   const install = $("#install");
-  install.hidden = btn.disabled || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(p.id) || p.id.length > 200;
+  install.hidden = btn.disabled || !validId(p.id);
   install.removeAttribute("href");
   if (!install.hidden) install.href = "cmclauncher://plugin/install/" + p.id;
   $("#hint").hidden = install.hidden;

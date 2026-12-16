@@ -3,7 +3,7 @@
   "id": "example-plugin-winui",
   "name": "Example Plugin (WinUI)",
   "version": "0.1.0-alpha.1",
-  "author": "CMCLauncher Dev",
+  "author": "CMCLauncher-Dev",
   "description": "Example Plugin (WinUI) embedded plugin preview",
   "category": "utilities",
   "apiVersion": "0.1",

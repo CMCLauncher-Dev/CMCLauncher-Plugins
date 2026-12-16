@@ -4,4 +4,3 @@
 *.py text eol=lf
 *.json text eol=lf
 *.dll binary
-*.sig binary

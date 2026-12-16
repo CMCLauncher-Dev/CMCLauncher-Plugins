@@ -1,6 +1,6 @@
 # CMCLauncher Plugins Repo
 
-[插件开发者 Wiki](docs/Developer-Wiki.zh.md) · 申请认证开发者（Verified Publisher）必须发邮件至 [support@acmcdev.top](mailto:support@acmcdev.top)。
+[插件开发者 Wiki](docs/Developer-Wiki.zh.md)
 
 CMCLauncher 插件从本仓库直接分发。浏览 [插件目录](plugins/) 或读取 [GitHub Raw 直发索引](https://raw.githubusercontent.com/CMCLauncher-Dev/CMCLauncher-Plugins/main/plugins/index.json)。从索引找到插件的 `info.json`，再按其中的 `download.path` 下载同目录下的入口 DLL。
 
@@ -15,11 +15,11 @@ plugins/
 
 `info.json` 声明入口类型、UI 框架、操作系统、CPU 架构、Plugin API 版本、启动器版本要求、文件大小和 SHA256。安装时请从同一个 Git 提交读取索引、配置和 DLL，并校验大小及 SHA256。加载 DLL 需要支持对应 Plugin API 和 UI 框架的宿主。
 
-## CPTS 信任管理
+## 插件来源
 
-> 即使是官方插件仓库中的插件，CMCLauncher 也不保证其安全性。认证标识仅说明来源。插件拥有与启动器相同的权限。
+仅当 info.json 的 author 严格等于 CMCLauncher-Dev，且入口 DLL 的 SHA-512 与[清单](plugins/official-sha512.json)中该 ID 的值相符，才显示官方插件。其他情况均显示社区插件，包括清单不可用、旧版本哈希已被替换和作者不符。标识不决定运行权限。安装仍检查文件大小和 SHA-256。
 
-维护者使用 [CPTS Manager](docs/CPTS.md) 编辑[公开信任列表](trust/)，断网签发授权。Windows 双击 `CPTS-Manager.pyw`，其他系统执行 `python scripts/cpts_manager.py`。首次运行请按手册安装依赖。若要显示认证标识，每次构建或刷新元数据都需要重新签署受影响的插件，随 DLL 提交 `plugin.sig`。已配置的 GitHub Actions 会在 main 上验证并发布签名快照。
+> **官方仓库也不保证插件安全，请仅运行可信的插件。**
 
 ## 插件中心网站
 

@@ -3,7 +3,7 @@
   "id": "ai-log-analysis",
   "name": "AI Log Analysis (Avalonia)",
   "version": "0.1.3",
-  "author": "CMCLauncher Dev",
+  "author": "CMCLauncher-Dev",
   "description": "Diagnose Minecraft errors using a configurable AI provider.",
   "category": "utilities",
   "apiVersion": "0.1",

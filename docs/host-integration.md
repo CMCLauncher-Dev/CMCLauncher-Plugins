@@ -39,7 +39,7 @@ The local installer draft compares description and category against the package 
 | Registry 客户端 | 支持可配置 HTTPS 源、缓存、Schema、SemVer、API、依赖、渠道、兼容性、历史及封禁策略。在存在兼容性冲突时保持当前版本 | Support configurable HTTPS sources, caching, schema validation, SemVer, API matching, dependencies, channels, compatibility, history and blocks. Keep the current version on conflicts |
 | 安装和更新 | 校验大小、SHA256、ZIP 路径和入口。以临时目录解包并原子切换程序文件。保留用户数据，更新或卸载失败可回滚 | Check size, hash, archive paths and entries. Stage and atomically switch program files. Preserve user data and support rollback |
 | 卸载与重启 | 撤销 UI、服务与事件引用，取消任务并等待退出。卸载失败时把更新延后到重启 | Release UI, service and event references and drain canceled tasks. Defer updates to restart if unloading fails |
-| 发布者信任 | 在进程内加载前明确授权与可信发布者策略，并为签名验证提供入口 | Require user consent and publisher trust before in-process loading and provide a signature verification path |
+| 插件来源 | 仅当作者为 CMCLauncher-Dev 且入口 DLL 的 SHA-512 匹配对应 ID 时显示官方插件 | Show Official Plugin only for CMCLauncher-Dev and a matching DLL SHA-512 under the same ID. Otherwise show Community Plugin. |
 
 安装文件使用宿主控制的 `Plugins/<id>/`，可变数据使用 `PluginData/<id>/`。卸载仅移除程序文件，删除用户数据需要用户的单独操作。限制解压大小并拒绝符号链接、路径逃逸和名称冲突。
 
