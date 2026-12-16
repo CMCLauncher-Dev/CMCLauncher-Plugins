@@ -1,5 +1,7 @@
 # 仓库文件直发
 
+[插件开发者 Wiki](Developer-Wiki.zh.md) · 申请认证开发者（Verified Publisher）必须发邮件至 [support@acmcdev.top](mailto:support@acmcdev.top)。
+
 插件存放在 `plugins/<插件名>/`。该目录下的 `src/` 包含源码项目、构建清单、插件清单、图标、许可证和更新日志。与 `src/` 同级的 `info.json` 声明入口类型、平台、架构、Plugin API 和启动器版本范围，以及 DLL 文件名、SHA256 和大小。每个目录包含一个入口 DLL，项目私有 Core 编译进同一 DLL。
 
 ## 创建和更新
