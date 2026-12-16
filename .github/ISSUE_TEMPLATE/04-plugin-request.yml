@@ -1,0 +1,50 @@
+name: 新插件开发申请
+description: 希望 CMCLauncher 团队开发一款新插件？请描述你的使用场景和期望功能。
+title: "[新插件申请] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        请先查看[插件中心](https://plugin.cmclauncher.org/)和[已有提案](https://github.com/CMCLauncher-Dev/CMCLauncher-Plugins/issues?q=is%3Aissue+%E6%96%B0%E6%8F%92%E4%BB%B6%E7%94%B3%E8%AF%B7)。如果已有相同需求，欢迎在原 Issue 补充场景。
+        每份申请请聚焦一款插件，标题可写成「[新插件申请] 存档自动备份」。无需提供代码，团队会根据需求和可行性评估是否开发。提交申请不代表已排期。
+        Issue 公开可见，请勿粘贴账号凭据、令牌或含个人信息的日志。
+  - type: textarea
+    id: use-case
+    attributes:
+      label: 你想解决什么问题？
+      description: 你在什么情况下需要这款插件？现在的做法有什么不便？
+      placeholder: 每次升级整合包前，我都要手动复制多个实例的存档，经常漏掉其中一个。
+    validations:
+      required: true
+  - type: textarea
+    id: features
+    attributes:
+      label: 希望插件如何工作？
+      description: 请描述你会执行的操作和期望看到的结果，优先写最重要的功能。
+      placeholder: |
+        1. 选择要备份的实例和存档。
+        2. 每次启动游戏前自动备份，只保留最近 5 份。
+        3. 恢复前显示备份时间，并确认是否覆盖当前存档。
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: 希望支持哪些平台？
+      description: 可多选。不确定时可以跳过。
+      multiple: true
+      options:
+        - Windows
+        - macOS
+        - Linux
+  - type: input
+    id: compatibility
+    attributes:
+      label: 有哪些兼容性需求？
+      description: 如果功能与特定版本、模组加载器或启动器界面有关，请在此说明。
+      placeholder: 例如 Minecraft 1.21.1、Fabric、Avalonia
+  - type: textarea
+    id: references
+    attributes:
+      label: 补充材料
+      description: 可提供参考工具、现有解决方案、示意图或已脱敏的截图，也可以说明哪些功能可以后续再做。
