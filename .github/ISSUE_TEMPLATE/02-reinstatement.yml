@@ -1,0 +1,52 @@
+name: 整改后申请恢复上架
+description: 已修复下架原因，请提交修复内容和验证结果。
+title: '[整改后申请恢复上架] '
+body:
+- type: markdown
+  attributes:
+    value: '已修复下架原因，请提交修复内容和验证结果。 提交前请阅读[插件下架原则](https://github.com/CMCLauncher-Dev/CMCLauncher-Plugins/wiki/Incident-and-Delisting)。
+
+
+      **Issue 公开可见。** 请勿上传私钥、密码、Token、个人信息、未脱敏日志或未公开的漏洞细节。敏感材料请单独发送至 support@acmcdev.top，并注明 Issue 编号。'
+- type: input
+  id: plugin
+  attributes:
+    label: 插件 ID 与涉及版本
+    description: 请填写插件 ID、版本及前端。例如 my-plugin / 1.2.0 / Avalonia。
+  validations:
+    required: true
+- type: textarea
+  id: decision
+  attributes:
+    label: 原处理记录
+    description: 请贴出公告、Issue 或相关提交链接。没有链接时，请说明发现时间和看到的处理结果。
+  validations:
+    required: true
+- type: textarea
+  id: fix
+  attributes:
+    label: 修复版本和变更链接
+    description: 请提供新版本号及对应的 PR、提交或源码链接。
+  validations:
+    required: true
+- type: textarea
+  id: changes
+  attributes:
+    label: 整改说明
+    description: 逐项说明原问题、原因、具体改动和仍存在的限制。
+  validations:
+    required: true
+- type: textarea
+  id: tests
+  attributes:
+    label: 回归验证
+    description: 说明测试平台、操作步骤及修复前后的结果，维护者需要如何复核？
+  validations:
+    required: true
+- type: textarea
+  id: evidence
+  attributes:
+    label: 可公开的补充材料
+    description: 可附源码链接、已脱敏截图或复现步骤。请勿直接上传可执行文件。
+  validations:
+    required: false

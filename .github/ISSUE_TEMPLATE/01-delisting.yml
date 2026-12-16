@@ -1,0 +1,60 @@
+name: 插件下架申诉
+description: 认为下架决定有误，请说明争议事实和希望复核的内容。
+title: '[插件下架申诉] '
+body:
+- type: markdown
+  attributes:
+    value: '认为下架决定有误，请说明争议事实和希望复核的内容。 提交前请阅读[插件下架原则](https://github.com/CMCLauncher-Dev/CMCLauncher-Plugins/wiki/Incident-and-Delisting)。
+
+
+      **Issue 公开可见。** 请勿上传私钥、密码、Token、个人信息、未脱敏日志或未公开的漏洞细节。敏感材料请单独发送至 support@acmcdev.top，并注明 Issue 编号。'
+- type: input
+  id: plugin
+  attributes:
+    label: 插件 ID 与涉及版本
+    description: 请填写插件 ID、版本及前端。例如 my-plugin / 1.2.0 / Avalonia。
+  validations:
+    required: true
+- type: textarea
+  id: decision
+  attributes:
+    label: 原处理记录
+    description: 请贴出公告、Issue 或相关提交链接。没有链接时，请说明发现时间和看到的处理结果。
+  validations:
+    required: true
+- type: dropdown
+  id: reason
+  attributes:
+    label: 涉及的下架原因
+    multiple: true
+    options:
+    - 恶意内容
+    - 恶意推广内容
+    - 违法犯罪
+    - 不正确导向/价值观
+    - 过度访问
+    - 重大故障
+    - 其他或尚不清楚
+  validations:
+    required: true
+- type: textarea
+  id: grounds
+  attributes:
+    label: 申诉理由
+    description: 哪些事实或判断需要复核？请描述实际功能、触发条件及影响范围。涉及权限时，请说明用途和用户授权方式。
+  validations:
+    required: true
+- type: textarea
+  id: request
+  attributes:
+    label: 希望如何处理
+    description: 例如恢复指定版本、修正下架原因，或缩小受影响的版本范围。
+  validations:
+    required: true
+- type: textarea
+  id: evidence
+  attributes:
+    label: 可公开的补充材料
+    description: 可附源码链接、已脱敏截图或复现步骤。请勿直接上传可执行文件。
+  validations:
+    required: false

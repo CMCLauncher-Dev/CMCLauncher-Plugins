@@ -1,0 +1,52 @@
+name: 开发者认证撤销申诉
+description: 已有认证被撤销或误移除时申请复核。首次认证必须发邮件至 support@acmcdev.top。
+title: '[开发者认证撤销申诉] '
+body:
+- type: markdown
+  attributes:
+    value: '已有认证被撤销或误移除时申请复核。首次认证必须发邮件至 support@acmcdev.top。 提交前请阅读[插件下架原则](https://github.com/CMCLauncher-Dev/CMCLauncher-Plugins/wiki/Incident-and-Delisting)。
+
+
+      **Issue 公开可见。** 请勿上传私钥、密码、Token、个人信息、未脱敏日志或未公开的漏洞细节。敏感材料请单独发送至 support@acmcdev.top，并注明 Issue 编号。'
+- type: input
+  id: plugin
+  attributes:
+    label: 插件 ID 与涉及版本
+    description: 请填写插件 ID、版本及前端。例如 my-plugin / 1.2.0 / Avalonia。
+  validations:
+    required: true
+- type: textarea
+  id: decision
+  attributes:
+    label: 原处理记录
+    description: 请贴出公告、Issue 或相关提交链接。没有链接时，请说明发现时间和看到的处理结果。
+  validations:
+    required: true
+- type: input
+  id: publisher
+  attributes:
+    label: 原发布者与密钥 ID
+    description: 填写原展示名称和密钥 ID。如不清楚密钥 ID，可提供公开项目主页。不要提供私钥。
+  validations:
+    required: true
+- type: textarea
+  id: grounds
+  attributes:
+    label: 复核理由与请求
+    description: 说明原认证状态、变动时间、认为有误的原因，以及希望恢复的授权范围。
+  validations:
+    required: true
+- type: textarea
+  id: rotation
+  attributes:
+    label: 密钥变更或风险处置
+    description: 如涉及换钥或泄露，仅说明已采取的措施。请通过邮件处理敏感细节。
+  validations:
+    required: false
+- type: textarea
+  id: evidence
+  attributes:
+    label: 可公开的补充材料
+    description: 可附源码链接、已脱敏截图或复现步骤。请勿直接上传可执行文件。
+  validations:
+    required: false
