@@ -7,7 +7,7 @@ body:
     value: '认为下架决定有误，请说明争议事实和希望复核的内容。 提交前请阅读[插件下架原则](https://github.com/CMCLauncher-Dev/CMCLauncher-Plugins/wiki/Incident-and-Delisting)。
 
 
-      **Issue 公开可见。** 请勿上传私钥、密码、Token、个人信息、未脱敏日志或未公开的漏洞细节。敏感材料请单独发送至 support@acmcdev.top，并注明 Issue 编号。'
+      **Issue 公开可见。** 请勿上传私钥、密码、Token、个人信息、未脱敏日志或未公开的漏洞细节或含个人信息的版权通知原件。敏感材料请单独发送至 support@acmcdev.top，并注明 Issue 编号。'
 - type: input
   id: plugin
   attributes:
@@ -33,6 +33,8 @@ body:
     - 违法犯罪
     - 不正确导向/价值观
     - 过度访问
+    - 出现安全漏洞
+    - 收到 DMCA 通知
     - 重大故障
     - 其他或尚不清楚
   validations:
