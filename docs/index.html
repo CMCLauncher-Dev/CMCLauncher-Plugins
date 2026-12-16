@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+     <link rel="icon" href="cmc-logo.png" />
+    <title>CMCLauncher Plugin Marketplace</title>
+    <link rel="stylesheet" href="catalog.css" />
+    <script defer src="catalog.js"></script>
+  </head>
+  <body>
+    <header>
+      <nav aria-label="主导航">
+        <strong><img src="cmc-logo.png" alt="" width="32" height="32" />CMCLauncher</strong>
+        <a href="https://github.com/CMCLauncher-Dev/CMCLauncher-Plugins/wiki/Developer-Wiki">开发者 Wiki</a>
+        <a href="https://github.com/CMCLauncher-Dev/CMCLauncher-Plugins/blob/main/docs/guide.zh.md"
+          >开发指南</a
+        >
+        <a href="https://github.com/CMCLauncher-Dev/CMCLauncher-Plugins"
+          >GitHub<svg class="icon" aria-hidden="true"><use href="#external" /></svg
+        ></a>
+        <button id="theme" aria-label="切换主题"></button>
+      </nav>
+    </header>
+    <main>
+      <h1 lang="en">CMCLauncher Plugin Marketplace</h1>
+      <p>按界面框架和操作系统选择插件，查看详情并下载。</p>
+      <div class="toolbar">
+        <div id="tabs" role="group" aria-label="界面框架">
+          <button aria-pressed="true" value="">全部</button>
+          <button aria-pressed="false" value="avalonia">Avalonia</button>
+          <button aria-pressed="false" value="winui">WinUI</button>
+        </div>
+        <label>
+          <svg class="icon" aria-hidden="true"><use href="#search" /></svg>
+          <input type="search" placeholder="搜索名称、描述或 ID" aria-label="搜索插件" />
+        </label>
+        <button id="refresh" title="刷新插件目录" aria-label="刷新插件目录">
+          <svg class="icon" aria-hidden="true"><use href="#reload" /></svg>
+        </button>
+      </div>
+      <div role="status" id="status"></div>
+      <table aria-label="插件目录" hidden>
+        <thead>
+          <tr>
+            <th>插件</th>
+            <th>界面框架</th>
+            <th>操作系统</th>
+            <th>版本</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      <button id="reset" hidden>清除筛选条件</button>
+      <footer><span id="count" role="status"></span><a id="commit"></a></footer>
+      <noscript>请启用 JavaScript 以读取 GitHub 插件目录。</noscript>
+    </main>
+    <dialog aria-labelledby="title" aria-describedby="desc">
+      <form method="dialog">
+        <button aria-label="关闭" autofocus>
+          <svg class="icon" aria-hidden="true"><use href="#close" /></svg>
+        </button>
+      </form>
+      <h2 id="title"></h2>
+      <p id="desc"></p>
+      <dl></dl>
+      <p id="notice" role="status"></p>
+      <div class="actions">
+        <a id="source"
+          >查看源码<svg class="icon" aria-hidden="true"><use href="#external" /></svg
+        ></a>
+        <button id="download">
+          <svg class="icon" aria-hidden="true"><use href="#save" /></svg>下载 DLL
+        </button>
+      </div>
+    </dialog>
+    <svg width="0" height="0" aria-hidden="true" style="position: absolute">
+      <symbol id="external" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11" /></symbol>
+      <symbol id="reload" viewBox="0 0 24 24"><path d="M20 4v6h-6M20 10a8 8 0 1 0 0 5" /></symbol>
+      <symbol id="search" viewBox="0 0 24 24">
+        <circle cx="10" cy="10" r="7" />
+        <path d="m15 15 6 6" />
+      </symbol>
+      <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6" /></symbol>
+      <symbol id="save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" /></symbol>
+      <symbol id="moon" viewBox="0 0 24 24">
+        <path d="M20 14A9 9 0 0 1 10 4a8.5 8.5 0 1 0 10 10Z" />
+      </symbol>
+      <symbol id="sun" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="4" />
+        <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1" />
+      </symbol>
+      <symbol id="log" viewBox="0 0 24 24">
+        <path d="M14 21H4V3h14v7M8 7h6M8 11h3M19 19l3 3" />
+        <circle cx="16" cy="16" r="4" />
+      </symbol>
+      <symbol id="code" viewBox="0 0 24 24">
+        <path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16" />
+      </symbol>
+      <symbol id="tree" viewBox="0 0 24 24">
+        <path d="M4 3v15h8M4 6h8" />
+        <rect x="12" y="3" width="8" height="6" rx="1" />
+        <rect x="12" y="15" width="8" height="6" rx="1" />
+      </symbol>
+      <symbol id="package" viewBox="0 0 24 24">
+        <path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10" />
+      </symbol>
+      <symbol id="next" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6" /></symbol>
+    </svg>
+  </body>
+</html>
